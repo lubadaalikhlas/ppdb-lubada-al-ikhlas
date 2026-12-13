@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PPDB 2027/2028 - Dayah Pesantren Lubada Al-Ikhlas</title>
+  <link rel="icon" type="image/png" href="https://dayahpesantrenlubadaalikhlas.dayah.id/media/2025.12/logo_dayah_lubada_al_ikhlas1.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Merriweather:wght@700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/css/style.css">
+  <!-- Pustaka PDF-Lib untuk pengisian tepat di atas template PDF asli -->
+  <script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+</head>
+<body>
+
+  <!-- Header Identitas Resmi (Logo Resmi Wajib Tampil) -->
+  <header class="kop-header no-print">
+    <div class="kop-container">
+      <img src="https://dayahpesantrenlubadaalikhlas.dayah.id/media/2025.12/logo_dayah_lubada_al_ikhlas1.png" alt="Logo Resmi Dayah Pesantren Lubada Al-Ikhlas" class="kop-logo official-logo-img">
+      <div class="kop-text">
+        <div class="kop-yayasan" id="headerYayasan">YAYASAN PENDIDIKAN AGAMA</div>
+        <div class="kop-dayah" id="headerDayah">DAYAH PESANTREN LUBADA AL-IKHLAS</div>
+        <div class="kop-wilayah" id="headerWilayah">GAMPONG ARONGAN KECAMATAN KUALA PESISIR KABUPATEN NAGAN RAYA ACEH</div>
+        <div class="kop-kontak" id="headerKontak">
+          Jln. Arongan-Lawa Batu Kode Pos 23661 | Email: lubadaalikhlas@gmail.com | Website: www.dayahpesantrenlubadaalikhlas.dayah.id
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Navigasi 3 Akses Utama Halaman Publik (Ramah Orang Tua) -->
+  <nav class="public-nav-bar no-print">
+    <div class="public-nav-container">
+      <button type="button" class="pub-nav-btn active" data-view="homeView">Beranda PPDB</button>
+      <button type="button" class="pub-nav-btn" data-view="formView">Daftar Sekarang</button>
+      <button type="button" class="pub-nav-btn" data-view="statusView">Cek Status Pendaftaran</button>
+      <button type="button" class="pub-nav-btn" data-view="infoView">Informasi PPDB</button>
+    </div>
+  </nav>
+
+  <main class="main-container">
+    <div id="alertBox" class="alert no-print"></div>
+
+    <!-- =================================================================== -->
+    <!-- VIEW 1: HALAMAN UTAMA PPDB (3 AKSES UTAMA MUDAH DITEMUKAN)           -->
+    <!-- =================================================================== -->
+    <section id="homeView" class="card">
+      <div class="form-banner" style="padding: 2.25rem 1.5rem;">
+        <img src="https://dayahpesantrenlubadaalikhlas.dayah.id/media/2025.12/logo_dayah_lubada_al_ikhlas1.png" alt="Logo Dayah" class="official-logo-img" style="width: 96px; height: 96px; object-fit: contain; margin-bottom: 0.75rem;">
+        <h1>PENERIMAAN PESERTA DIDIK BARU (PPDB)</h1>
+        <p>Dayah Pesantren Lubada Al-Ikhlas — Tahun Pelajaran <span class="cfg-tahun">2027/2028</span></p>
+        <div style="max-width: 680px; margin: 0.85rem auto 0; font-size: 0.94rem; color: var(--text-main); font-weight: 400;">
+          Selamat datang di Portal Resmi Pendaftaran Santri Baru & Pindahan Dayah Pesantren Lubada Al-Ikhlas. Silakan pilih layanan di bawah ini:
+        </div>
+      </div>
+
+      <div class="form-body">
+        <div class="home-action-grid">
+          <!-- Akses 1: Daftar Sekarang -->
+          <div class="action-portal-card primary" onclick="switchPublicView('formView')">
+            <div class="action-badge">LANGKAH 1</div>
+            <h3>DAFTAR SEKARANG</h3>
+            <p>Isi formulir pendaftaran calon santri baru atau pindahan secara online tanpa perlu membuat akun.</p>
+            <span class="btn btn-primary" style="width: 100%; margin-top: auto;">Buka Formulir Pendaftaran &rarr;</span>
+          </div>
+
+          <!-- Akses 2: Cek Status Pendaftaran -->
+          <div class="action-portal-card gold" onclick="switchPublicView('statusView')">
+            <div class="action-badge gold">LANGKAH 2</div>
+            <h3>CEK STATUS PENDAFTARAN</h3>
+            <p>Periksa hasil verifikasi berkas dan status kelulusan menggunakan Nomor Pendaftaran atau NIK calon santri.</p>
+            <span class="btn btn-gold" style="width: 100%; margin-top: auto;">Cek Status Sekarang &rarr;</span>
+          </div>
+
+          <!-- Akses 3: Informasi PPDB -->
+          <div class="action-portal-card" onclick="switchPublicView('infoView')">
+            <div class="action-badge neutral">PANDUAN</div>
+            <h3>INFORMASI PPDB</h3>
+            <p>Baca syarat berkas pendaftaran, jadwal penerimaan, alur daftar ulang, dan kontak sekretariat panitia.</p>
+            <span class="btn btn-outline" style="width: 100%; margin-top: auto;">Baca Persyaratan & Jadwal &rarr;</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- VIEW 2: FORMULIR PENDAFTARAN PUBLIK                                 -->
+    <!-- =================================================================== -->
+    <section id="formView" class="card hidden">
+      <div class="form-banner">
+        <div style="display: flex; align-items: center; justify-content: center; gap: 0.85rem; margin-bottom: 0.5rem;">
+          <img src="https://dayahpesantrenlubadaalikhlas.dayah.id/media/2025.12/logo_dayah_lubada_al_ikhlas1.png" alt="Logo Dayah" class="official-logo-img" style="width: 54px; height: 54px; object-fit: contain;">
+          <div style="text-align: left;">
+            <h1 style="font-size: 1.25rem; margin: 0;">FORMULIR PENERIMAAN PESERTA DIDIK BARU</h1>
+            <p style="margin: 0;">Tahun Pelajaran <span class="cfg-tahun">2027/2028</span></p>
+          </div>
+        </div>
+        <div class="auto-reg-badge">Nomor Pendaftaran Dihasilkan Otomatis oleh Sistem (PSB-2728-XXXX)</div>
+      </div>
+
+      <form id="ppdbForm" class="form-body" novalidate>
+        <div class="section-header">PILIHAN JENIS PENDAFTARAN</div>
+        <div class="form-group">
+          <label>Jenis Pendaftaran <span class="required-star">*</span></label>
+          <div class="radio-cards">
+            <label class="radio-card active" id="cardSantriBaru">
+              <input type="radio" name="jenisPendaftaran" value="SANTRI BARU" checked>
+              <div>
+                <strong>SANTRI BARU</strong>
+                <div style="font-size: 0.8rem; color: var(--text-muted);">Pendaftar baru jenjang awal</div>
+              </div>
+            </label>
+            <label class="radio-card" id="cardPindahan">
+              <input type="radio" name="jenisPendaftaran" value="PINDAHAN">
+              <div>
+                <strong>PINDAHAN</strong>
+                <div style="font-size: 0.8rem; color: var(--text-muted);">Pindahan dari sekolah / dayah lain</div>
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <!-- A. DATA CALON SANTRI / SISWA -->
+        <div class="section-header">A. DATA CALON SANTRI / SISWA</div>
+        <div class="grid-2">
+          <div class="form-group full-width">
+            <label for="namaLengkap">1. Nama Lengkap <span class="required-star">*</span></label>
+            <input type="text" id="namaLengkap" name="namaLengkap" placeholder="Sesuai Akta Kelahiran / Kartu Keluarga" required>
+          </div>
+
+          <div class="form-group">
+            <label for="jenisKelamin">2. Jenis Kelamin <span class="required-star">*</span></label>
+            <select id="jenisKelamin" name="jenisKelamin" required>
+              <option value="">-- Pilih Jenis Kelamin --</option>
+              <option value="Laki-laki">Laki-laki</option>
+              <option value="Perempuan">Perempuan</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="tempatLahir">3a. Tempat Lahir <span class="required-star">*</span></label>
+            <input type="text" id="tempatLahir" name="tempatLahir" placeholder="Contoh: Nagan Raya" required>
+          </div>
+
+          <div class="form-group">
+            <label for="tanggalLahir">3b. Tanggal Lahir <span class="required-star">*</span></label>
+            <input type="date" id="tanggalLahir" name="tanggalLahir" required>
+          </div>
+
+          <div class="form-group">
+            <label for="nisn">4. NISN</label>
+            <input type="text" id="nisn" name="nisn" placeholder="Nomor Induk Siswa Nasional (jika ada)">
+          </div>
+
+          <div class="form-group">
+            <label for="nik">5. NIK (Nomor Induk Kependudukan) <span class="required-star">*</span></label>
+            <input type="text" id="nik" name="nik" maxlength="16" placeholder="16 digit NIK sesuai KK" required>
+          </div>
+
+          <div class="form-group">
+            <label for="noKk">6. Nomor Kartu Keluarga (KK) <span class="required-star">*</span></label>
+            <input type="text" id="noKk" name="noKk" maxlength="16" placeholder="16 digit Nomor KK" required>
+          </div>
+
+          <div class="form-group full-width">
+            <label for="alamatLengkap">7. Alamat Lengkap <span class="required-star">*</span></label>
+            <textarea id="alamatLengkap" name="alamatLengkap" rows="2" placeholder="Nama jalan, lorong, nomor rumah, RT/RW" required></textarea>
+          </div>
+
+          <div class="form-group">
+            <label for="dusunDesa">8. Dusun / Desa (Gampong) <span class="required-star">*</span></label>
+            <input type="text" id="dusunDesa" name="dusunDesa" placeholder="Contoh: Gampong Arongan" required>
+          </div>
+
+          <div class="form-group">
+            <label for="kecamatanKabupaten">9. Kecamatan / Kabupaten <span class="required-star">*</span></label>
+            <input type="text" id="kecamatanKabupaten" name="kecamatanKabupaten" placeholder="Contoh: Kuala Pesisir / Nagan Raya" required>
+          </div>
+
+          <div class="form-group">
+            <label for="anakKe">10a. Anak Ke-berapa</label>
+            <input type="number" id="anakKe" name="anakKe" min="1" placeholder="Contoh: 1">
+          </div>
+
+          <div class="form-group">
+            <label for="jumlahSaudara">10b. Dari Jumlah Bersaudara</label>
+            <input type="number" id="jumlahSaudara" name="jumlahSaudara" min="1" placeholder="Contoh: 3">
+          </div>
+
+          <div class="form-group">
+            <label for="memilikiKip">11. Memiliki KIP (Kartu Indonesia Pintar) <span class="required-star">*</span></label>
+            <select id="memilikiKip" name="memilikiKip" required>
+              <option value="Tidak">Tidak</option>
+              <option value="Ya">Ya</option>
+            </select>
+          </div>
+
+          <div class="form-group" id="groupAsalSekolah">
+            <label for="asalSekolah">12. Asal Sekolah <span id="starAsalSekolah" class="required-star hidden">*</span> <small style="font-weight:400; color:var(--text-muted);">(Khusus pindahan)</small></label>
+            <input type="text" id="asalSekolah" name="asalSekolah" placeholder="Nama sekolah / dayah asal">
+          </div>
+
+          <div class="form-group">
+            <label for="tinggiBadan">13a. Tinggi Badan (cm)</label>
+            <input type="number" id="tinggiBadan" name="tinggiBadan" placeholder="Contoh: 145">
+          </div>
+
+          <div class="form-group">
+            <label for="beratBadan">13b. Berat Badan (kg)</label>
+            <input type="number" id="beratBadan" name="beratBadan" placeholder="Contoh: 38">
+          </div>
+        </div>
+
+        <!-- B. DATA ORANG TUA -->
+        <div class="section-header">B. DATA ORANG TUA</div>
+        <div class="grid-2">
+          <div class="form-group">
+            <label for="namaAyah">1. Nama Ayah Kandung <span class="required-star">*</span></label>
+            <input type="text" id="namaAyah" name="namaAyah" required>
+          </div>
+
+          <div class="form-group">
+            <label for="pekerjaanAyah">2. Pekerjaan Ayah</label>
+            <input type="text" id="pekerjaanAyah" name="pekerjaanAyah" placeholder="Contoh: Petani / Wiraswasta / PNS">
+          </div>
+
+          <div class="form-group">
+            <label for="namaIbu">3. Nama Ibu Kandung <span class="required-star">*</span></label>
+            <input type="text" id="namaIbu" name="namaIbu" required>
+          </div>
+
+          <div class="form-group">
+            <label for="pekerjaanIbu">4. Pekerjaan Ibu</label>
+            <input type="text" id="pekerjaanIbu" name="pekerjaanIbu" placeholder="Contoh: Mengurus Rumah Tangga / Guru">
+          </div>
+
+          <div class="form-group full-width">
+            <label for="hpOrtu">5. Nomor HP / WhatsApp Orang Tua <span class="required-star">*</span></label>
+            <input type="tel" id="hpOrtu" name="hpOrtu" placeholder="Contoh: 081234567890" required>
+          </div>
+        </div>
+
+        <!-- C. DATA WALI -->
+        <div class="section-header">C. DATA WALI (DIISI JIKA ADA)</div>
+        <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 1rem;">
+          Kosongkan bagian ini apabila calon santri tinggal bersama orang tua kandung dan tidak memiliki wali khusus.
+        </p>
+        <div class="grid-3">
+          <div class="form-group">
+            <label for="namaWali">1. Nama Wali</label>
+            <input type="text" id="namaWali" name="namaWali">
+          </div>
+
+          <div class="form-group">
+            <label for="pekerjaanWali">2. Pekerjaan Wali</label>
+            <input type="text" id="pekerjaanWali" name="pekerjaanWali">
+          </div>
+
+          <div class="form-group">
+            <label for="hpWali">3. Nomor HP / WhatsApp Wali</label>
+            <input type="tel" id="hpWali" name="hpWali">
+          </div>
+        </div>
+
+        <!-- PAS FOTO & DOKUMEN -->
+        <div class="section-header">UNGGAH PAS FOTO & DOKUMEN</div>
+        <div class="form-group">
+          <label for="inputPasFoto">Pas Foto Ukuran 3×4 cm (Opsional — Format JPG, JPEG, atau PNG, Maks. 2 MB)</label>
+          <div class="upload-area">
+            <div class="photo-preview-box" id="photoPreviewBox">
+              <span>Pratinjau<br>3×4 cm</span>
+            </div>
+            <div style="flex: 1;">
+              <input type="file" id="inputPasFoto" accept="image/jpeg,image/jpg,image/png">
+              <p style="font-size: 0.8rem; color: var(--text-muted); margin-top: 0.4rem;">
+                Gunakan foto formal berlatar belakang merah atau biru. Ukuran maksimal 2 MB.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div id="pindahanDocWrapper" class="hidden">
+          <div class="note-box">
+            <strong>Catatan:</strong> Calon santri/siswa pindahan agar melampirkan surat pindah atau dokumen pendukung dari sekolah asal.
+          </div>
+          <div class="form-group">
+            <label for="inputDokumenPindahan">Unggah Surat Pindah / Dokumen Pendukung (PDF, JPG, PNG — Maks. 5 MB)</label>
+            <input type="file" id="inputDokumenPindahan" accept="application/pdf,image/jpeg,image/jpg,image/png">
+          </div>
+        </div>
+
+        <!-- PERNYATAAN -->
+        <div class="declaration-box">
+          <label class="checkbox-label">
+            <input type="checkbox" id="checkPernyataan" required>
+            <span>
+              "Dengan ini saya menyatakan bahwa data yang diisi dalam formulir ini adalah benar dan dapat dipertanggungjawabkan. Apabila terdapat perubahan atau kekeliruan data, saya bersedia memberitahukan kepada pihak Dayah."
+            </span>
+          </label>
+        </div>
+
+        <button type="submit" id="btnSubmit" class="btn btn-primary btn-submit-full">
+          KIRIM PENDAFTARAN
+        </button>
+      </form>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- VIEW 3: CEK STATUS PENDAFTARAN DI HALAMAN PUBLIK                    -->
+    <!-- =================================================================== -->
+    <section id="statusView" class="card hidden">
+      <div class="form-banner">
+        <div style="display: flex; align-items: center; justify-content: center; gap: 0.85rem; margin-bottom: 0.4rem;">
+          <img src="https://dayahpesantrenlubadaalikhlas.dayah.id/media/2025.12/logo_dayah_lubada_al_ikhlas1.png" alt="Logo Dayah" class="official-logo-img" style="width: 54px; height: 54px; object-fit: contain;">
+          <div style="text-align: left;">
+            <h1 style="font-size: 1.25rem; margin: 0;">CEK STATUS PENDAFTARAN</h1>
+            <p style="margin: 0;">PPDB Dayah Pesantren Lubada Al-Ikhlas <span class="cfg-tahun">2027/2028</span></p>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-body" style="max-width: 640px; margin: 0 auto;">
+        <form id="checkStatusForm">
+          <div class="form-group">
+            <label>Pilih Metode Pencarian <span class="required-star">*</span></label>
+            <div class="radio-cards">
+              <label class="radio-card active" id="methodCardNo">
+                <input type="radio" name="searchMethod" value="NO_PENDAFTARAN" checked>
+                <div>
+                  <strong>Nomor Pendaftaran</strong>
+                  <div style="font-size: 0.78rem; color: var(--text-muted);">Contoh: PSB-2728-0001</div>
+                </div>
+              </label>
+              <label class="radio-card" id="methodCardNik">
+                <input type="radio" name="searchMethod" value="NIK">
+                <div>
+                  <strong>NIK Calon Santri</strong>
+                  <div style="font-size: 0.78rem; color: var(--text-muted);">16 Digit NIK pada KK</div>
+                </div>
+              </label>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="statusQueryInput" id="statusQueryLabel">Masukkan Nomor Pendaftaran <span class="required-star">*</span></label>
+            <input type="text" id="statusQueryInput" placeholder="Contoh: PSB-2728-0001" required style="font-size: 1.05rem; padding: 0.8rem;">
+          </div>
+
+          <button type="submit" id="btnCheckStatus" class="btn btn-primary" style="width: 100%; padding: 0.9rem;">
+            Cek Status
+          </button>
+        </form>
+
+        <!-- Hasil Pencarian Status -->
+        <div id="statusResultContainer" style="margin-top: 1.75rem;"></div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- VIEW 4: INFORMASI PPDB                                              -->
+    <!-- =================================================================== -->
+    <section id="infoView" class="card hidden">
+      <div class="form-banner">
+        <h1>INFORMASI & PERSYARATAN PPDB</h1>
+        <p>Tahun Pelajaran <span class="cfg-tahun">2027/2028</span></p>
+      </div>
+      <div class="form-body">
+        <div class="section-header">1. JADWAL PENERIMAAN SANTRI BARU & PINDAHAN</div>
+        <p id="infoJadwalText" style="white-space: pre-line; margin-bottom: 1.25rem;">
+          Pendaftaran Gelombang I: Januari - Maret 2027 | Gelombang II: April - Juni 2027
+        </p>
+
+        <div class="section-header">2. PERSYARATAN DOKUMEN PENDAFTARAN</div>
+        <p id="infoSyaratText" style="white-space: pre-line; margin-bottom: 1.25rem;">
+          1. Fotokopi Kartu Keluarga (KK) 2 lembar
+          2. Fotokopi Akta Kelahiran 2 lembar
+          3. Pas Foto warna ukuran 3×4 cm (4 lembar)
+          4. Fotokopi KIP/PKH (jika memiliki)
+          5. Surat Pindah dari sekolah/dayah asal (khusus pindahan)
+        </p>
+
+        <div class="section-header">3. ALUR PENDAFTARAN ONLINE</div>
+        <ol style="margin-left: 1.25rem; margin-bottom: 1.5rem; line-height: 1.8;">
+          <li>Klik menu <strong>Daftar Sekarang</strong> dan isi biodata calon santri, orang tua, serta wali secara lengkap.</li>
+          <li>Unggah Pas Foto ukuran 3×4 cm (dan Surat Pindah khusus santri pindahan).</li>
+          <li>Klik tombol <strong>Kirim Pendaftaran</strong> untuk memperoleh Nomor Pendaftaran otomatis.</li>
+          <li>Unduh <strong>Formulir PDF Resmi</strong> yang telah terisi data serta <strong>Kartu Bukti Pendaftaran</strong>.</li>
+          <li>Pantau proses pemeriksaan berkas melalui menu <strong>Cek Status Pendaftaran</strong>.</li>
+        </ol>
+
+        <div class="note-box" style="background: var(--emerald-light); border-left-color: var(--emerald-primary); color: var(--emerald-dark);">
+          <strong>Kontak Panitia PPDB:</strong> <span id="infoKontakPanitia">Sekretariat PPDB Dayah Pesantren Lubada Al-Ikhlas</span>
+        </div>
+
+        <button type="button" onclick="switchPublicView('formView')" class="btn btn-primary">
+          Lanjut ke Formulir Pendaftaran &rarr;
+        </button>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- VIEW 5: BUKTI PENDAFTARAN & UNDUH PDF TEMPLATE ASLI (SETELAH KIRIM) -->
+    <!-- =================================================================== -->
+    <section id="receiptView" class="hidden">
+      <div class="card no-print" style="padding: 1.25rem; background: var(--emerald-light); border-color: #6EE7B7;">
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem;">
+          <div>
+            <strong style="color: var(--emerald-dark); font-size: 1.05rem;">✓ Pendaftaran Berhasil Disimpan!</strong>
+            <p style="font-size: 0.88rem; color: var(--emerald-dark);">Nomor Pendaftaran Anda: <strong id="topNoDaftarBadge">-</strong></p>
+          </div>
+          <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+            <button type="button" id="btnDownloadOfficialPdf" class="btn btn-gold">Unduh Formulir PDF Asli (Terisi)</button>
+            <button type="button" onclick="window.print()" class="btn btn-primary">Cetak Kartu Pendaftaran</button>
+            <button type="button" onclick="location.reload()" class="btn btn-outline">Kembali ke Beranda</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- KARTU PENDAFTARAN FORMAL (DENGAN LOGO RESMI) -->
+      <div class="receipt-document" id="printableReceipt">
+        <div class="receipt-kop">
+          <img src="https://dayahpesantrenlubadaalikhlas.dayah.id/media/2025.12/logo_dayah_lubada_al_ikhlas1.png" alt="Logo Resmi Dayah" class="official-logo-img">
+          <div class="receipt-kop-info">
+            <div style="font-size: 0.85rem; font-weight: 700;" id="recYayasan">YAYASAN PENDIDIKAN AGAMA</div>
+            <div style="font-family: 'Merriweather', serif; font-size: 1.25rem; font-weight: 700;" id="recDayah">DAYAH PESANTREN LUBADA AL-IKHLAS</div>
+            <div style="font-size: 0.8rem;" id="recWilayah">GAMPONG ARONGAN KECAMATAN KUALA PESISIR KABUPATEN NAGAN RAYA ACEH</div>
+            <div style="font-size: 0.75rem;" id="recKontak">Jln. Arongan-Lawa Batu Kode Pos 23661 | Email: lubadaalikhlas@gmail.com</div>
+          </div>
+        </div>
+
+        <div style="text-align: center; margin-bottom: 1.5rem;">
+          <h2 style="font-size: 1.15rem; text-decoration: underline;">KARTU BUKTI PENDAFTARAN PESERTA DIDIK BARU</h2>
+          <p style="font-size: 0.9rem;">Tahun Pelajaran <span id="recTahun">2027/2028</span></p>
+        </div>
+
+        <div style="display: flex; gap: 1.5rem; align-items: flex-start;">
+          <table class="receipt-table" style="flex: 1;">
+            <tr>
+              <td>Nomor Pendaftaran</td>
+              <td><strong style="font-size: 1.15rem; color: var(--emerald-dark);" id="recNoDaftar">-</strong></td>
+            </tr>
+            <tr>
+              <td>Tanggal Pendaftaran</td>
+              <td id="recTanggal">-</td>
+            </tr>
+            <tr>
+              <td>Jenis Pendaftaran</td>
+              <td id="recJenis">-</td>
+            </tr>
+            <tr>
+              <td>Nama Calon Santri</td>
+              <td><strong id="recNama">-</strong></td>
+            </tr>
+            <tr>
+              <td>Jenis Kelamin</td>
+              <td id="recGender">-</td>
+            </tr>
+            <tr>
+              <td>Tempat, Tanggal Lahir</td>
+              <td id="recTtl">-</td>
+            </tr>
+            <tr>
+              <td>NISN</td>
+              <td id="recNisn">-</td>
+            </tr>
+            <tr>
+              <td>Asal Sekolah</td>
+              <td id="recAsal">-</td>
+            </tr>
+            <tr>
+              <td>Nama Ayah Kandung</td>
+              <td id="recAyah">-</td>
+            </tr>
+            <tr>
+              <td>No. HP / WhatsApp</td>
+              <td id="recHp">-</td>
+            </tr>
+          </table>
+
+          <div class="photo-preview-box" id="recPhotoBox" style="width: 105px; height: 140px; border: 1px solid #000;">
+            <span>Pas Foto<br>3×4 cm</span>
+          </div>
+        </div>
+
+        <div style="margin-top: 1.5rem; padding: 0.85rem; border: 1px solid #D1D5DB; background: #F9FAFB; font-size: 0.85rem;">
+          <strong>Catatan Penting:</strong>
+          <ul style="margin-left: 1.25rem; margin-top: 0.35rem;">
+            <li>Kartu bukti pendaftaran ini wajib dibawa saat verifikasi berkas fisik di Sekretariat Dayah Pesantren Lubada Al-Ikhlas.</li>
+            <li>Gunakan Nomor Pendaftaran atau NIK calon santri untuk memantau status kelulusan melalui menu <strong>Cek Status Pendaftaran</strong> di website resmi.</li>
+          </ul>
+        </div>
+
+        <div style="margin-top: 2.5rem; display: flex; justify-content: space-between; text-align: center; font-size: 0.88rem;">
+          <div style="width: 200px;">
+            <div>Orang Tua / Wali,</div>
+            <div style="height: 65px;"></div>
+            <div>(.......................................)</div>
+          </div>
+          <div style="width: 220px;">
+            <div>Arongan, <span id="recTglSign">-</span></div>
+            <div>Panitia PPDB,</div>
+            <div style="height: 65px;"></div>
+            <div>(.......................................)</div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="/assets/js/api.js"></script>
+  <script src="/assets/js/pdf-template.js"></script>
+  <script src="/assets/js/public.js"></script>
+</body>
+</html>
