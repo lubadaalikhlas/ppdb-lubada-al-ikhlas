@@ -1,606 +1,541 @@
 
 /**
- * ENGINE PDF RESMI PPDB
+ * ============================================================================
+ * PDF ENGINE PPDB 2027/2028
  * DAYAH PESANTREN LUBADA AL-IKHLAS
- * TAHUN PELAJARAN 2027/2028
+ * ============================================================================
  *
- * LUBADA-PDF-FIX-02
+ * Fungsi:
+ * 1. Menggunakan PDF formulir asli sebagai template.
+ * 2. Mengisi data santri dan orang tua.
+ * 3. Menggambar tanda centang.
+ * 4. Menempelkan pas foto 3x4 cm.
+ * 5. Mengisi tanggal dan nama pada kolom tanda tangan.
+ * 6. Mempertahankan desain asli PDF.
  *
- * Acuan: gambar formulir asli 915 x 1403 px.
- * Ukuran halaman: 609.84 x 935.28 pt.
- *
- * Mempertahankan template asli.
- * Mendukung Spreadsheet (UPPERCASE) dan camelCase.
- * Mendukung tanda centang vektor.
- * Mendukung pas foto JPG/PNG 3x4.
- * Mendukung penyesuaian ukuran halaman.
+ * File: assets/js/pdf-engine.js
+ * Library: pdf-lib
  */
+
+'use strict';
+
+// ============================================================================
+// 1. KONFIGURASI TEMPLATE DAN KOORDINAT
+// ============================================================================
 
 const PDF_TEMPLATE_CONFIG = {
 
   TEMPLATE_PATH: '/assets/templates/formulir_asli.pdf',
 
-  BASE_WIDTH: 609.84,
-  BASE_HEIGHT: 935.28,
+  // Ukuran acuan halaman A4 dalam satuan PDF Points
+  BASE_WIDTH: 595.28,
+  BASE_HEIGHT: 841.89,
 
+  // Aktifkan untuk melihat grid kalibrasi
   DEBUG_COORDS: false,
 
-  FONT_SIZE: 9,
-
-  MIN_FONT_SIZE: 7.2,
-
-  COLOR: {
-    text: { r: 0.06, g: 0.09, b: 0.08 },
-    check: { r: 0.02, g: 0.30, b: 0.17 },
-    debug: { r: 0.85, g: 0.15, b: 0.15 }
-  },
-
+  // Koordinat dihitung dari kiri dan atas halaman PDF
   COORDS: {
 
     // JENIS PENDAFTARAN
-    checkSantriBaru: {
-      x: 162,
-      yFromTop: 184
-    },
-
-    checkPindahan: {
-      x: 237,
-      yFromTop: 184
-    },
-
-    noPendaftaran: {
-      x: 457,
-      yFromTop: 191,
-      maxWidth: 90
-    },
+    checkSantriBaru: { x: 256, yFromTop: 183 },
+    checkPindahan:   { x: 356, yFromTop: 183 },
+    noPendaftaran:  { x: 472, yFromTop: 183, maxWidth: 112 },
 
     // A. DATA CALON SANTRI / SISWA
+    namaLengkap:    { x: 235, yFromTop: 223, maxWidth: 335 },
 
-    namaLengkap: {
-      x: 193,
-      yFromTop: 241,
-      maxWidth: 350
-    },
+    checkLaki:      { x: 236, yFromTop: 243 },
+    checkPerempuan: { x: 325, yFromTop: 243 },
 
-    checkLaki: {
-      x: 192,
-      yFromTop: 255,
-      size: 8
-    },
+    ttl:            { x: 235, yFromTop: 263, maxWidth: 335 },
+    nisn:           { x: 235, yFromTop: 283, maxWidth: 335 },
+    nik:            { x: 235, yFromTop: 303, maxWidth: 335 },
+    noKk:           { x: 235, yFromTop: 323, maxWidth: 335 },
+    alamatLengkap:  { x: 235, yFromTop: 343, maxWidth: 335 },
+    dusunDesa:      { x: 235, yFromTop: 363, maxWidth: 335 },
+    kecamatanKab:   { x: 235, yFromTop: 383, maxWidth: 335 },
 
-    checkPerempuan: {
-      x: 256,
-      yFromTop: 255,
-      size: 8
-    },
+    anakKe:         { x: 275, yFromTop: 403, maxWidth: 55 },
+    jumlahSaudara:  { x: 332, yFromTop: 403, maxWidth: 65 },
 
-    ttl: {
-      x: 193,
-      yFromTop: 286,
-      maxWidth: 350
-    },
+    checkKipYa:     { x: 236, yFromTop: 423 },
+    checkKipTidak:  { x: 298, yFromTop: 423 },
 
-    nisn: {
-      x: 193,
-      yFromTop: 305,
-      maxWidth: 350
-    },
-
-    nik: {
-      x: 193,
-      yFromTop: 325,
-      maxWidth: 350
-    },
-
-    noKk: {
-      x: 193,
-      yFromTop: 344,
-      maxWidth: 350
-    },
-
-    alamatLengkap: {
-      x: 193,
-      yFromTop: 364,
-      maxWidth: 350
-    },
-
-    dusunDesa: {
-      x: 193,
-      yFromTop: 383,
-      maxWidth: 350
-    },
-
-    kecamatanKab: {
-      x: 193,
-      yFromTop: 403,
-      maxWidth: 350
-    },
-
-    anakKe: {
-      x: 193,
-      yFromTop: 421,
-      maxWidth: 55
-    },
-
-    jumlahSaudara: {
-      x: 258,
-      yFromTop: 421,
-      maxWidth: 65
-    },
-
-    checkKipYa: {
-      x: 192,
-      yFromTop: 435,
-      size: 8
-    },
-
-    checkKipTidak: {
-      x: 238,
-      yFromTop: 435,
-      size: 8
-    },
-
-    asalSekolah: {
-      x: 193,
-      yFromTop: 463,
-      maxWidth: 350
-    },
-
-    tinggiBadan: {
-      x: 193,
-      yFromTop: 482,
-      maxWidth: 65
-    },
-
-    beratBadan: {
-      x: 275,
-      yFromTop: 482,
-      maxWidth: 65
-    },
+    asalSekolah:    { x: 235, yFromTop: 443, maxWidth: 335 },
+    tinggiBadan:    { x: 245, yFromTop: 463, maxWidth: 65 },
+    beratBadan:     { x: 315, yFromTop: 463, maxWidth: 75 },
 
     // B. DATA ORANG TUA
-
-    namaAyah: {
-      x: 193,
-      yFromTop: 531,
-      maxWidth: 350
-    },
-
-    pekerjaanAyah: {
-      x: 193,
-      yFromTop: 550,
-      maxWidth: 350
-    },
-
-    namaIbu: {
-      x: 193,
-      yFromTop: 567,
-      maxWidth: 350
-    },
-
-    pekerjaanIbu: {
-      x: 193,
-      yFromTop: 585,
-      maxWidth: 350
-    },
-
-    hpOrtu: {
-      x: 193,
-      yFromTop: 599,
-      maxWidth: 350
-    },
+    namaAyah:       { x: 235, yFromTop: 503, maxWidth: 335 },
+    pekerjaanAyah:  { x: 235, yFromTop: 523, maxWidth: 335 },
+    namaIbu:        { x: 235, yFromTop: 543, maxWidth: 335 },
+    pekerjaanIbu:   { x: 235, yFromTop: 563, maxWidth: 335 },
+    hpOrtu:         { x: 235, yFromTop: 583, maxWidth: 335 },
 
     // C. DATA WALI
+    namaWali:       { x: 235, yFromTop: 623, maxWidth: 335 },
+    pekerjaanWali:  { x: 235, yFromTop: 643, maxWidth: 335 },
+    hpWali:         { x: 235, yFromTop: 663, maxWidth: 335 },
 
-    namaWali: {
-      x: 193,
-      yFromTop: 639,
-      maxWidth: 350
-    },
-
-    pekerjaanWali: {
-      x: 193,
-      yFromTop: 658,
-      maxWidth: 350
-    },
-
-    hpWali: {
-      x: 193,
-      yFromTop: 677,
-      maxWidth: 350
-    },
-
-    // PAS FOTO 3 X 4 CM
-
+    // AREA PAS FOTO
     pasFotoBox: {
-      x: 61,
-      yFromTop: 749,
+      x: 74,
+      yFromTop: 722,
       width: 76,
-      height: 100
+      height: 102
     },
 
-    // TANGGAL TANDA TANGAN
-
+    // TANGGAL DAN TEMPAT TANDA TANGAN
     tanggalTtd: {
-      x: 433,
-      yFromTop: 744,
-      maxWidth: 110
+      x: 420,
+      yFromTop: 652,
+      maxWidth: 160
+    },
+
+    // NAMA ORANG TUA / WALI
+    namaOrangTuaTtd: {
+      x: 335,
+      yFromTop: 737,
+      maxWidth: 115
+    },
+
+    // NAMA CALON SANTRI
+    namaSantriTtd: {
+      x: 450,
+      yFromTop: 737,
+      maxWidth: 125
     }
-
   }
-
 };
 
 
-/* =========================================================
-   1. NORMALISASI DATA
-========================================================= */
+// ============================================================================
+// 2. NORMALISASI DATA
+// ============================================================================
 
-function getPDFValue(record, upper, camel) {
+function getPDFValue(record, ...keys) {
 
-  if (!record) return '';
+  for (const key of keys) {
 
-  const value =
-    record[upper] !== undefined && record[upper] !== null
-      ? record[upper]
-      : record[camel];
+    const value = record[key];
 
-  if (value === undefined || value === null) return '';
+    if (
+      value !== undefined &&
+      value !== null &&
+      String(value).trim() !== ''
+    ) {
+      return value;
+    }
+  }
 
-  return String(value).trim();
+  return '';
 }
 
 
-function normalizePDFRecord(record) {
+function normalizePDFRecord(data) {
+
+  const r = data || {};
 
   return {
 
-    NO_PENDAFTARAN:
-      getPDFValue(record, 'NO_PENDAFTARAN', 'noPendaftaran'),
+    NO_PENDAFTARAN: getPDFValue(
+      r, 'NO_PENDAFTARAN', 'noPendaftaran'
+    ),
 
-    TANGGAL_DAFTAR:
-      getPDFValue(record, 'TANGGAL_DAFTAR', 'tanggalDaftar'),
+    TANGGAL_DAFTAR: getPDFValue(
+      r, 'TANGGAL_DAFTAR', 'tanggalDaftar'
+    ),
 
-    JENIS_PENDAFTARAN:
-      getPDFValue(record, 'JENIS_PENDAFTARAN', 'jenisPendaftaran'),
+    JENIS_PENDAFTARAN: String(
+      getPDFValue(r, 'JENIS_PENDAFTARAN', 'jenisPendaftaran')
+      || 'SANTRI BARU'
+    ).trim().toUpperCase(),
 
-    NAMA_LENGKAP:
-      getPDFValue(record, 'NAMA_LENGKAP', 'namaLengkap'),
+    NAMA_LENGKAP: getPDFValue(
+      r, 'NAMA_LENGKAP', 'namaLengkap'
+    ),
 
-    JENIS_KELAMIN:
-      getPDFValue(record, 'JENIS_KELAMIN', 'jenisKelamin'),
+    JENIS_KELAMIN: getPDFValue(
+      r, 'JENIS_KELAMIN', 'jenisKelamin'
+    ),
 
-    TEMPAT_LAHIR:
-      getPDFValue(record, 'TEMPAT_LAHIR', 'tempatLahir'),
+    TEMPAT_LAHIR: getPDFValue(
+      r, 'TEMPAT_LAHIR', 'tempatLahir'
+    ),
 
-    TANGGAL_LAHIR:
-      getPDFValue(record, 'TANGGAL_LAHIR', 'tanggalLahir'),
+    TANGGAL_LAHIR: getPDFValue(
+      r, 'TANGGAL_LAHIR', 'tanggalLahir'
+    ),
 
-    NISN:
-      getPDFValue(record, 'NISN', 'nisn'),
+    NISN: getPDFValue(r, 'NISN', 'nisn'),
+    NIK: getPDFValue(r, 'NIK', 'nik'),
 
-    NIK:
-      getPDFValue(record, 'NIK', 'nik'),
+    NO_KK: getPDFValue(
+      r, 'NO_KK', 'noKk'
+    ),
 
-    NO_KK:
-      getPDFValue(record, 'NO_KK', 'noKk'),
+    ALAMAT_LENGKAP: getPDFValue(
+      r, 'ALAMAT_LENGKAP', 'alamatLengkap'
+    ),
 
-    ALAMAT_LENGKAP:
-      getPDFValue(record, 'ALAMAT_LENGKAP', 'alamatLengkap'),
+    DUSUN_DESA: getPDFValue(
+      r, 'DUSUN_DESA', 'dusunDesa'
+    ),
 
-    DUSUN_DESA:
-      getPDFValue(record, 'DUSUN_DESA', 'dusunDesa'),
+    KECAMATAN_KABUPATEN: getPDFValue(
+      r,
+      'KECAMATAN_KABUPATEN',
+      'kecamatanKabupaten'
+    ),
 
-    KECAMATAN_KABUPATEN:
-      getPDFValue(record, 'KECAMATAN_KABUPATEN', 'kecamatanKabupaten'),
+    ANAK_KE: getPDFValue(r, 'ANAK_KE', 'anakKe'),
 
-    ANAK_KE:
-      getPDFValue(record, 'ANAK_KE', 'anakKe'),
+    JUMLAH_SAUDARA: getPDFValue(
+      r, 'JUMLAH_SAUDARA', 'jumlahSaudara'
+    ),
 
-    JUMLAH_SAUDARA:
-      getPDFValue(record, 'JUMLAH_SAUDARA', 'jumlahSaudara'),
+    MEMILIKI_KIP: getPDFValue(
+      r, 'MEMILIKI_KIP', 'memilikiKip'
+    ) || 'Tidak',
 
-    MEMILIKI_KIP:
-      getPDFValue(record, 'MEMILIKI_KIP', 'memilikiKip'),
+    ASAL_SEKOLAH: getPDFValue(
+      r, 'ASAL_SEKOLAH', 'asalSekolah'
+    ),
 
-    ASAL_SEKOLAH:
-      getPDFValue(record, 'ASAL_SEKOLAH', 'asalSekolah'),
+    TINGGI_BADAN: getPDFValue(
+      r, 'TINGGI_BADAN', 'tinggiBadan'
+    ),
 
-    TINGGI_BADAN:
-      getPDFValue(record, 'TINGGI_BADAN', 'tinggiBadan'),
+    BERAT_BADAN: getPDFValue(
+      r, 'BERAT_BADAN', 'beratBadan'
+    ),
 
-    BERAT_BADAN:
-      getPDFValue(record, 'BERAT_BADAN', 'beratBadan'),
+    NAMA_AYAH: getPDFValue(
+      r, 'NAMA_AYAH', 'namaAyah'
+    ),
 
-    NAMA_AYAH:
-      getPDFValue(record, 'NAMA_AYAH', 'namaAyah'),
+    PEKERJAAN_AYAH: getPDFValue(
+      r, 'PEKERJAAN_AYAH', 'pekerjaanAyah'
+    ),
 
-    PEKERJAAN_AYAH:
-      getPDFValue(record, 'PEKERJAAN_AYAH', 'pekerjaanAyah'),
+    NAMA_IBU: getPDFValue(
+      r, 'NAMA_IBU', 'namaIbu'
+    ),
 
-    NAMA_IBU:
-      getPDFValue(record, 'NAMA_IBU', 'namaIbu'),
+    PEKERJAAN_IBU: getPDFValue(
+      r, 'PEKERJAAN_IBU', 'pekerjaanIbu'
+    ),
 
-    PEKERJAAN_IBU:
-      getPDFValue(record, 'PEKERJAAN_IBU', 'pekerjaanIbu'),
+    HP_ORTU: getPDFValue(
+      r, 'HP_ORTU', 'hpOrtu'
+    ),
 
-    HP_ORTU:
-      getPDFValue(record, 'HP_ORTU', 'hpOrtu'),
+    NAMA_WALI: getPDFValue(
+      r, 'NAMA_WALI', 'namaWali'
+    ),
 
-    NAMA_WALI:
-      getPDFValue(record, 'NAMA_WALI', 'namaWali'),
+    PEKERJAAN_WALI: getPDFValue(
+      r, 'PEKERJAAN_WALI', 'pekerjaanWali'
+    ),
 
-    PEKERJAAN_WALI:
-      getPDFValue(record, 'PEKERJAAN_WALI', 'pekerjaanWali'),
+    HP_WALI: getPDFValue(
+      r, 'HP_WALI', 'hpWali'
+    ),
 
-    HP_WALI:
-      getPDFValue(record, 'HP_WALI', 'hpWali'),
-
-    URL_FOTO:
-      getPDFValue(record, 'URL_FOTO', 'urlFoto')
-
+    URL_FOTO: getPDFValue(
+      r, 'URL_FOTO', 'urlFoto'
+    )
   };
-
 }
 
 
-/* =========================================================
-   2. FORMAT TANGGAL
-========================================================= */
+// ============================================================================
+// 3. FORMAT TANGGAL INDONESIA
+// ============================================================================
 
-function formatPDFDate(value) {
+function formatTanggalIndonesia(rawDate) {
 
-  if (!value) return '';
+  if (!rawDate) return '';
 
-  const str = String(value).trim();
+  const str = String(rawDate).trim();
 
-  if (!str) return '';
+  const match = str.match(
+    /^(\d{4})-(\d{2})-(\d{2})/
+  );
 
-  const iso = str.match(/^(\d{4})-(\d{2})-(\d{2})/);
+  const bulan = [
+    'Januari',
+    'Februari',
+    'Maret',
+    'April',
+    'Mei',
+    'Juni',
+    'Juli',
+    'Agustus',
+    'September',
+    'Oktober',
+    'November',
+    'Desember'
+  ];
 
-  if (iso) {
-    return `${iso[3]}-${iso[2]}-${iso[1]}`;
+  if (match) {
+
+    const tahun = match[1];
+    const bulanIndex = Number(match[2]) - 1;
+    const tanggal = Number(match[3]);
+
+    if (bulanIndex < 0 || bulanIndex > 11) {
+      return str.split('T')[0];
+    }
+
+    return `${tanggal} ${bulan[bulanIndex]} ${tahun}`;
   }
 
-  const slash = str.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/);
-
-  if (slash) {
-    return [
-      slash[1].padStart(2, '0'),
-      slash[2].padStart(2, '0'),
-      slash[3]
-    ].join('-');
-  }
-
-  return str.split('T')[0].split(' ')[0];
-
+  return str.split('T')[0];
 }
 
 
-/* =========================================================
-   3. FIT TEXT
-========================================================= */
+// ============================================================================
+// 4. MENGATUR UKURAN TEKS
+// ============================================================================
 
 function fitPDFText(text, font, fontSize, maxWidth) {
 
-  let output = String(text);
+  let result = String(text);
 
-  if (!maxWidth) {
+  if (
+    !maxWidth ||
+    font.widthOfTextAtSize(result, fontSize) <= maxWidth
+  ) {
     return {
-      text: output,
+      text: result,
       size: fontSize
     };
   }
 
-  if (font.widthOfTextAtSize(output, fontSize) <= maxWidth) {
-    return {
-      text: output,
-      size: fontSize
-    };
-  }
+  let currentSize = fontSize;
 
-  let size = fontSize;
+  while (currentSize > 7) {
 
-  while (size > PDF_TEMPLATE_CONFIG.MIN_FONT_SIZE) {
-
-    size = Math.max(
-      PDF_TEMPLATE_CONFIG.MIN_FONT_SIZE,
-      Number((size - 0.4).toFixed(1))
+    currentSize = Math.max(
+      7,
+      Number((currentSize - 0.5).toFixed(1))
     );
 
-    if (font.widthOfTextAtSize(output, size) <= maxWidth) {
+    if (
+      font.widthOfTextAtSize(result, currentSize) <= maxWidth
+    ) {
       return {
-        text: output,
-        size
+        text: result,
+        size: currentSize
       };
     }
-
   }
 
-  const suffix = '...';
+  const ellipsis = '...';
 
-  let shortened = output;
+  while (result.length > 0) {
 
-  while (shortened.length > 0) {
+    const candidate = result + ellipsis;
 
-    const candidate = shortened.trimEnd() + suffix;
-
-    if (font.widthOfTextAtSize(candidate, size) <= maxWidth) {
+    if (
+      font.widthOfTextAtSize(candidate, currentSize) <= maxWidth
+    ) {
       return {
         text: candidate,
-        size
+        size: currentSize
       };
     }
 
-    shortened = shortened.slice(0, -1);
-
+    result = result.slice(0, -1);
   }
 
   return {
-    text: suffix,
-    size
+    text: ellipsis,
+    size: currentSize
   };
-
 }
 
 
-/* =========================================================
-   4. MENGGAMBAR TEKS
-========================================================= */
+// ============================================================================
+// 5. TANDA CENTANG VEKTOR
+// ============================================================================
 
-function drawPDFText(
-  page,
-  value,
-  coord,
-  fontRegular,
-  fontBold,
-  scaleX,
-  scaleY,
-  pageHeight,
-  options = {}
-) {
+function drawPDFCheck(page, x, y, size = 10) {
 
-  if (!coord || value === undefined || value === null) return;
-
-  const text = String(value).trim();
-
-  if (!text) return;
-
-  const font = options.bold ? fontBold : fontRegular;
-
-  const scale = Math.min(scaleX, scaleY);
-
-  const fontSize = (options.size || PDF_TEMPLATE_CONFIG.FONT_SIZE) * scale;
-
-  const maxWidth = coord.maxWidth
-    ? coord.maxWidth * scaleX
-    : undefined;
-
-  const fitted = fitPDFText(
-    text.replace(/\s+/g, ' '),
-    font,
-    fontSize,
-    maxWidth
-  );
-
-  const x = coord.x * scaleX;
-
-  // Koordinat Y menggunakan baseline teks.
-  const y = pageHeight - (coord.yFromTop * scaleY);
-
-  page.drawText(fitted.text, {
-
-    x,
-    y,
-
-    size: fitted.size,
-
-    font,
-
-    color: PDFLib.rgb(
-      PDF_TEMPLATE_CONFIG.COLOR.text.r,
-      PDF_TEMPLATE_CONFIG.COLOR.text.g,
-      PDF_TEMPLATE_CONFIG.COLOR.text.b
-    )
-
-  });
-
-}
-
-
-/* =========================================================
-   5. TANDA CENTANG VEKTOR
-========================================================= */
-
-function drawPDFCheck(
-  page,
-  coord,
-  scaleX,
-  scaleY,
-  pageHeight
-) {
-
-  if (!coord) return;
-
-  const scale = Math.min(scaleX, scaleY);
-
-  const size = (coord.size || 8) * scale;
-
-  const x = coord.x * scaleX;
-
-  // yFromTop merupakan batas atas area centang.
-  const yTop = coord.yFromTop * scaleY;
-
-  const yBottom = pageHeight - yTop - size;
-
-  const color = PDFLib.rgb(
-    PDF_TEMPLATE_CONFIG.COLOR.check.r,
-    PDF_TEMPLATE_CONFIG.COLOR.check.g,
-    PDF_TEMPLATE_CONFIG.COLOR.check.b
-  );
+  const color = PDFLib.rgb(0.02, 0.25, 0.15);
 
   page.drawLine({
 
     start: {
-      x: x + size * 0.08,
-      y: yBottom + size * 0.43
+      x: x,
+      y: y + size * 0.40
     },
 
     end: {
-      x: x + size * 0.38,
-      y: yBottom + size * 0.12
+      x: x + size * 0.35,
+      y: y + size * 0.05
     },
 
-    thickness: 1.35 * scale,
-
+    thickness: 1.8,
     color
-
   });
 
   page.drawLine({
 
     start: {
-      x: x + size * 0.38,
-      y: yBottom + size * 0.12
+      x: x + size * 0.35,
+      y: y + size * 0.05
     },
 
     end: {
-      x: x + size * 0.95,
-      y: yBottom + size * 0.91
+      x: x + size,
+      y: y + size * 0.90
     },
 
-    thickness: 1.35 * scale,
-
+    thickness: 1.8,
     color
-
   });
-
 }
 
 
-/* =========================================================
-   6. PAS FOTO
-========================================================= */
+// ============================================================================
+// 6. FORMAT DAN GAMBAR TEKS PDF
+// ============================================================================
+
+function createPDFDrawer(page, fonts, scaleX, scaleY) {
+
+  const { height } = page.getSize();
+
+  const textColor = PDFLib.rgb(
+    0.06, 0.09, 0.16
+  );
+
+  const checkScale = Math.min(scaleX, scaleY);
+
+  function drawText(
+    value,
+    coord,
+    size = 9.2,
+    bold = false
+  ) {
+
+    if (
+      !coord ||
+      value === undefined ||
+      value === null ||
+      String(value).trim() === ''
+    ) {
+      return;
+    }
+
+    const raw = String(value)
+      .trim()
+      .replace(/\s+/g, ' ');
+
+    const font = bold
+      ? fonts.bold
+      : fonts.regular;
+
+    const baseSize = size * checkScale;
+
+    const maxWidth = coord.maxWidth
+      ? coord.maxWidth * scaleX
+      : undefined;
+
+    const fitted = fitPDFText(
+      raw,
+      font,
+      baseSize,
+      maxWidth
+    );
+
+    const x = coord.x * scaleX;
+
+    const y = height - (
+      coord.yFromTop * scaleY
+    );
+
+    page.drawText(fitted.text, {
+
+      x,
+      y,
+
+      size: fitted.size,
+
+      font,
+
+      color: textColor
+    });
+  }
+
+  function drawCheck(coord) {
+
+    if (!coord) return;
+
+    const x = coord.x * scaleX;
+
+    const y = height - (
+      coord.yFromTop * scaleY
+    );
+
+    drawPDFCheck(
+      page,
+      x,
+      y,
+      10 * checkScale
+    );
+  }
+
+  return {
+    drawText,
+    drawCheck
+  };
+}
+
+
+// ============================================================================
+// 7. PAS FOTO PROPORSIONAL
+// ============================================================================
 
 async function getPDFImageBytes(source) {
 
   if (!source) return null;
 
-  const value = String(source);
+  // Mendukung objek hasil fileToBase64()
+  if (typeof source === 'object') {
 
-  // Data URL Base64
-  if (value.startsWith('data:')) {
+    if (source.dataUrl) {
+      source = source.dataUrl;
+    } else if (source.base64) {
 
-    const parts = value.split(',');
+      source =
+        `data:${source.mimeType || 'image/jpeg'};base64,` +
+        source.base64;
+
+    } else {
+      return null;
+    }
+  }
+
+  source = String(source);
+
+  // Data URL BASE64
+  if (source.startsWith('data:')) {
+
+    const parts = source.split(',');
 
     if (parts.length < 2) {
-      throw new Error('Format Data URL foto tidak valid.');
+      throw new Error('Data foto tidak valid.');
     }
 
-    const mimeMatch = parts[0].match(/data:([^;]+)/);
+    const mimeMatch = parts[0].match(
+      /data:(.*?);base64/
+    );
 
     const mimeType = mimeMatch
-      ? mimeMatch[1].toLowerCase()
+      ? mimeMatch[1]
       : 'image/jpeg';
 
     const binary = atob(parts[1]);
@@ -615,67 +550,62 @@ async function getPDFImageBytes(source) {
       bytes,
       mimeType
     };
-
   }
 
-  // URL foto
-  const response = await fetch(value);
+  // URL FOTO
+  const response = await fetch(source);
 
   if (!response.ok) {
-    throw new Error('Foto tidak dapat diunduh.');
+    throw new Error('Gagal mengambil file foto.');
   }
 
   const buffer = await response.arrayBuffer();
 
   return {
     bytes: new Uint8Array(buffer),
-    mimeType: (
+    mimeType:
       response.headers.get('content-type') || 'image/jpeg'
-    ).toLowerCase()
   };
-
 }
 
 
 async function embedPDFPhoto(pdfDoc, source) {
 
-  const imageData = await getPDFImageBytes(source);
+  const result = await getPDFImageBytes(source);
 
-  if (!imageData) return null;
+  if (!result) return null;
 
-  if (imageData.mimeType.includes('png')) {
-    return await pdfDoc.embedPng(imageData.bytes);
+  const mime = result.mimeType.toLowerCase();
+
+  if (mime.includes('png')) {
+    return await pdfDoc.embedPng(result.bytes);
   }
 
   if (
-    imageData.mimeType.includes('jpeg') ||
-    imageData.mimeType.includes('jpg')
+    mime.includes('jpeg') ||
+    mime.includes('jpg')
   ) {
-    return await pdfDoc.embedJpg(imageData.bytes);
+    return await pdfDoc.embedJpg(result.bytes);
   }
 
   throw new Error(
     'Format foto tidak didukung. Gunakan JPG atau PNG.'
   );
-
 }
 
 
-function drawPDFPhoto(
+function drawProportionalPDFPhoto(
   page,
   image,
   box,
+  pageHeight,
   scaleX,
-  scaleY,
-  pageHeight
+  scaleY
 ) {
-
-  if (!image || !box) return;
 
   const x = box.x * scaleX;
 
   const width = box.width * scaleX;
-
   const height = box.height * scaleY;
 
   const yTop = box.yFromTop * scaleY;
@@ -684,320 +614,116 @@ function drawPDFPhoto(
 
   const imageDims = image.scale(1);
 
-  const imageRatio = imageDims.width / imageDims.height;
+  const imageRatio =
+    imageDims.width / imageDims.height;
 
   const boxRatio = width / height;
 
-  let drawWidth;
-  let drawHeight;
+  let drawWidth = width;
+  let drawHeight = height;
 
-  // Aspect fit: tidak merusak rasio foto.
   if (imageRatio > boxRatio) {
-
-    drawWidth = width;
 
     drawHeight = width / imageRatio;
 
   } else {
 
-    drawHeight = height;
-
     drawWidth = height * imageRatio;
-
   }
 
-  const offsetX = (width - drawWidth) / 2;
+  const offsetX =
+    x + (width - drawWidth) / 2;
 
-  const offsetY = (height - drawHeight) / 2;
+  const offsetY =
+    yBottom + (height - drawHeight) / 2;
 
   page.drawImage(image, {
 
-    x: x + offsetX,
-
-    y: yBottom + offsetY,
+    x: offsetX,
+    y: offsetY,
 
     width: drawWidth,
-
     height: drawHeight
-
   });
-
 }
 
 
-/* =========================================================
-   7. DEBUG GRID
-========================================================= */
+// ============================================================================
+// 8. MENGGAMBAR GRID KALIBRASI
+// ============================================================================
 
-function drawPDFDebugGrid(page, fontRegular) {
+function drawPDFCalibrationGrid(page, font) {
 
   const { width, height } = page.getSize();
 
-  const color = PDFLib.rgb(0.85, 0.15, 0.15);
+  const color = PDFLib.rgb(
+    0.85, 0.15, 0.15
+  );
 
-  for (let x = 0; x <= width; x += 25) {
+  page.drawText(
+    `PDF: ${width.toFixed(1)} x ${height.toFixed(1)} pt`,
+    {
+      x: 15,
+      y: height - 15,
+      size: 8,
+      font,
+      color
+    }
+  );
+
+  for (let x = 50; x < width; x += 50) {
 
     page.drawLine({
 
       start: { x, y: 0 },
-
       end: { x, y: height },
 
       thickness: 0.35,
-
       color,
-
-      opacity: 0.35
-
+      opacity: 0.4
     });
 
     page.drawText(String(x), {
 
       x: x + 2,
+      y: height - 25,
 
-      y: height - 10,
-
-      size: 6,
-
-      font: fontRegular,
-
+      size: 7,
+      font,
       color
-
     });
-
   }
 
-  for (let y = 0; y <= height; y += 25) {
+  for (let yTop = 50; yTop < height; yTop += 25) {
+
+    const y = height - yTop;
 
     page.drawLine({
 
       start: { x: 0, y },
-
       end: { x: width, y },
 
       thickness: 0.35,
-
       color,
-
-      opacity: 0.35
-
+      opacity: 0.4
     });
 
-  }
+    page.drawText(String(yTop), {
 
+      x: 3,
+      y: y + 2,
+
+      size: 7,
+      font,
+      color
+    });
+  }
 }
 
 
-/* =========================================================
-   8. PENGISIAN DATA FORMULIR
-========================================================= */
-
-async function fillRecordOnPage(
-  pdfDoc,
-  page,
-  recordData,
-  photoSource,
-  fontRegular,
-  fontBold
-) {
-
-  const { width, height } = page.getSize();
-
-  const scaleX = width / PDF_TEMPLATE_CONFIG.BASE_WIDTH;
-
-  const scaleY = height / PDF_TEMPLATE_CONFIG.BASE_HEIGHT;
-
-  const C = PDF_TEMPLATE_CONFIG.COORDS;
-
-  const rec = normalizePDFRecord(recordData);
-
-  const text = (value, coord, options = {}) => {
-
-    drawPDFText(
-      page,
-      value,
-      coord,
-      fontRegular,
-      fontBold,
-      scaleX,
-      scaleY,
-      height,
-      options
-    );
-
-  };
-
-  const check = (coord) => {
-
-    drawPDFCheck(
-      page,
-      coord,
-      scaleX,
-      scaleY,
-      height
-    );
-
-  };
-
-
-  // JENIS PENDAFTARAN
-
-  if (rec.JENIS_PENDAFTARAN.toUpperCase() === 'PINDAHAN') {
-
-    check(C.checkPindahan);
-
-  } else {
-
-    check(C.checkSantriBaru);
-
-  }
-
-  text(rec.NO_PENDAFTARAN, C.noPendaftaran, {
-    bold: true,
-    size: 9
-  });
-
-
-  // A. DATA CALON SANTRI
-
-  text(rec.NAMA_LENGKAP, C.namaLengkap, {
-    bold: true
-  });
-
-  const gender = rec.JENIS_KELAMIN.toLowerCase();
-
-  if (gender.includes('perempuan')) {
-
-    check(C.checkPerempuan);
-
-  } else if (gender.includes('laki')) {
-
-    check(C.checkLaki);
-
-  }
-
-  const tanggalLahir = formatPDFDate(rec.TANGGAL_LAHIR);
-
-  const ttl = [
-    rec.TEMPAT_LAHIR,
-    tanggalLahir
-  ].filter(Boolean).join(', ');
-
-  text(ttl, C.ttl);
-
-  text(rec.NISN, C.nisn);
-
-  text(rec.NIK, C.nik);
-
-  text(rec.NO_KK, C.noKk);
-
-  text(rec.ALAMAT_LENGKAP, C.alamatLengkap, {
-    size: 8.5
-  });
-
-  text(rec.DUSUN_DESA, C.dusunDesa);
-
-  text(rec.KECAMATAN_KABUPATEN, C.kecamatanKab);
-
-  text(rec.ANAK_KE, C.anakKe);
-
-  text(rec.JUMLAH_SAUDARA, C.jumlahSaudara);
-
-
-  // KIP
-
-  if (rec.MEMILIKI_KIP.toLowerCase() === 'ya') {
-
-    check(C.checkKipYa);
-
-  } else {
-
-    check(C.checkKipTidak);
-
-  }
-
-
-  text(rec.ASAL_SEKOLAH, C.asalSekolah);
-
-  text(rec.TINGGI_BADAN, C.tinggiBadan);
-
-  text(rec.BERAT_BADAN, C.beratBadan);
-
-
-  // B. DATA ORANG TUA
-
-  text(rec.NAMA_AYAH, C.namaAyah);
-
-  text(rec.PEKERJAAN_AYAH, C.pekerjaanAyah);
-
-  text(rec.NAMA_IBU, C.namaIbu);
-
-  text(rec.PEKERJAAN_IBU, C.pekerjaanIbu);
-
-  text(rec.HP_ORTU, C.hpOrtu);
-
-
-  // C. DATA WALI
-
-  text(rec.NAMA_WALI, C.namaWali);
-
-  text(rec.PEKERJAAN_WALI, C.pekerjaanWali);
-
-  text(rec.HP_WALI, C.hpWali);
-
-
-  // TANGGAL PENDAFTARAN
-
-  text(
-    formatPDFDate(rec.TANGGAL_DAFTAR),
-    C.tanggalTtd,
-    { size: 8.5 }
-  );
-
-
-  // PAS FOTO
-
-  const imageSource = photoSource || rec.URL_FOTO;
-
-  if (imageSource) {
-
-    try {
-
-      const embeddedImage = await embedPDFPhoto(
-        pdfDoc,
-        imageSource
-      );
-
-      if (embeddedImage) {
-
-        drawPDFPhoto(
-          page,
-          embeddedImage,
-          C.pasFotoBox,
-          scaleX,
-          scaleY,
-          height
-        );
-
-      }
-
-    } catch (error) {
-
-      console.warn(
-        'Pas foto tidak dapat ditempelkan:',
-        error.message
-      );
-
-    }
-
-  }
-
-}
-
-
-/* =========================================================
-   9. MEMUAT TEMPLATE PDF ASLI
-========================================================= */
+// ============================================================================
+// 9. MEMUAT TEMPLATE PDF ASLI
+// ============================================================================
 
 async function loadOfficialPDFTemplate() {
 
@@ -1007,11 +733,10 @@ async function loadOfficialPDFTemplate() {
 
     '/assets/templates/formulir_asli.pdf',
 
-    'assets/templates/formulir_asli.pdf'
-
+    '/Formulir_PPDB_Lubada_Al-Ikhlas_2027-2028 (OKE).pdf'
   ];
 
-  for (const path of [...new Set(paths)]) {
+  for (const path of paths) {
 
     try {
 
@@ -1021,44 +746,334 @@ async function loadOfficialPDFTemplate() {
 
       if (response.ok) {
 
-        return await response.arrayBuffer();
+        const contentType =
+          response.headers.get('content-type') || '';
 
+        if (
+          contentType.includes('text/html')
+        ) {
+          continue;
+        }
+
+        return await response.arrayBuffer();
       }
 
     } catch (error) {
 
-      console.warn('Template gagal dimuat:', path);
-
+      console.warn(
+        'Template tidak ditemukan:',
+        path
+      );
     }
-
   }
 
   throw new Error(
-    'Template PDF asli tidak ditemukan. Periksa file assets/templates/formulir_asli.pdf pada hosting Cloudflare.'
+    'Template PDF asli tidak ditemukan. ' +
+    'Pastikan file formulir_asli.pdf berada di ' +
+    'assets/templates/formulir_asli.pdf.'
   );
-
 }
 
 
-/* =========================================================
-   10. FUNGSI UTAMA PDF
-========================================================= */
+// ============================================================================
+// 10. MESIN PENGISIAN FORMULIR
+// ============================================================================
+
+async function fillOfficialPDF(
+  pdfDoc,
+  page,
+  recordData,
+  photoSource,
+  fonts
+) {
+
+  const record = normalizePDFRecord(recordData);
+
+  const { width, height } = page.getSize();
+
+  const scaleX =
+    width / PDF_TEMPLATE_CONFIG.BASE_WIDTH;
+
+  const scaleY =
+    height / PDF_TEMPLATE_CONFIG.BASE_HEIGHT;
+
+  const C = PDF_TEMPLATE_CONFIG.COORDS;
+
+  const drawer = createPDFDrawer(
+    page,
+    fonts,
+    scaleX,
+    scaleY
+  );
+
+  const drawText = drawer.drawText;
+  const drawCheck = drawer.drawCheck;
+
+
+  // --------------------------------------------------------------------------
+  // JENIS PENDAFTARAN
+  // --------------------------------------------------------------------------
+
+  if (record.JENIS_PENDAFTARAN === 'PINDAHAN') {
+
+    drawCheck(C.checkPindahan);
+
+  } else {
+
+    drawCheck(C.checkSantriBaru);
+  }
+
+  drawText(
+    record.NO_PENDAFTARAN,
+    C.noPendaftaran,
+    9.5,
+    true
+  );
+
+
+  // --------------------------------------------------------------------------
+  // A. DATA CALON SANTRI
+  // --------------------------------------------------------------------------
+
+  drawText(
+    record.NAMA_LENGKAP,
+    C.namaLengkap,
+    9.5,
+    true
+  );
+
+  const gender = String(
+    record.JENIS_KELAMIN
+  ).trim().toLowerCase();
+
+  if (gender === 'perempuan') {
+
+    drawCheck(C.checkPerempuan);
+
+  } else if (
+    gender === 'laki-laki' ||
+    gender === 'laki laki'
+  ) {
+
+    drawCheck(C.checkLaki);
+  }
+
+  const tanggalLahir = formatTanggalIndonesia(
+    record.TANGGAL_LAHIR
+  );
+
+  const ttl = [
+    record.TEMPAT_LAHIR,
+    tanggalLahir
+  ].filter(Boolean).join(', ');
+
+  drawText(ttl, C.ttl);
+
+  drawText(record.NISN, C.nisn);
+  drawText(record.NIK, C.nik);
+  drawText(record.NO_KK, C.noKk);
+
+  drawText(
+    record.ALAMAT_LENGKAP,
+    C.alamatLengkap,
+    8.5
+  );
+
+  drawText(record.DUSUN_DESA, C.dusunDesa);
+
+  drawText(
+    record.KECAMATAN_KABUPATEN,
+    C.kecamatanKab
+  );
+
+  drawText(record.ANAK_KE, C.anakKe);
+
+  drawText(
+    record.JUMLAH_SAUDARA,
+    C.jumlahSaudara
+  );
+
+  if (
+    String(record.MEMILIKI_KIP).trim().toLowerCase()
+    === 'ya'
+  ) {
+
+    drawCheck(C.checkKipYa);
+
+  } else {
+
+    drawCheck(C.checkKipTidak);
+  }
+
+  drawText(record.ASAL_SEKOLAH, C.asalSekolah);
+
+  drawText(
+    record.TINGGI_BADAN,
+    C.tinggiBadan
+  );
+
+  drawText(
+    record.BERAT_BADAN,
+    C.beratBadan
+  );
+
+
+  // --------------------------------------------------------------------------
+  // B. DATA ORANG TUA
+  // --------------------------------------------------------------------------
+
+  drawText(record.NAMA_AYAH, C.namaAyah);
+
+  drawText(
+    record.PEKERJAAN_AYAH,
+    C.pekerjaanAyah
+  );
+
+  drawText(record.NAMA_IBU, C.namaIbu);
+
+  drawText(
+    record.PEKERJAAN_IBU,
+    C.pekerjaanIbu
+  );
+
+  drawText(record.HP_ORTU, C.hpOrtu);
+
+
+  // --------------------------------------------------------------------------
+  // C. DATA WALI
+  // --------------------------------------------------------------------------
+
+  drawText(record.NAMA_WALI, C.namaWali);
+
+  drawText(
+    record.PEKERJAAN_WALI,
+    C.pekerjaanWali
+  );
+
+  drawText(record.HP_WALI, C.hpWali);
+
+
+  // --------------------------------------------------------------------------
+  // D. TANGGAL DAN TEMPAT TANDA TANGAN
+  // --------------------------------------------------------------------------
+
+  const tanggalDaftar = formatTanggalIndonesia(
+    record.TANGGAL_DAFTAR
+  );
+
+  const lokasiTanggal = tanggalDaftar
+    ? `Arongan, ${tanggalDaftar}`
+    : '';
+
+  drawText(
+    lokasiTanggal,
+    C.tanggalTtd,
+    9,
+    false
+  );
+
+
+  // --------------------------------------------------------------------------
+  // E. NAMA ORANG TUA / WALI DI BAWAH TANDA TANGAN
+  // --------------------------------------------------------------------------
+
+  // Jika nama wali kosong, gunakan nama ayah.
+  // Jika nama ayah juga kosong, gunakan nama ibu.
+
+  const namaPenanggungJawab =
+    record.NAMA_WALI ||
+    record.NAMA_AYAH ||
+    record.NAMA_IBU ||
+    '';
+
+  drawText(
+    namaPenanggungJawab,
+    C.namaOrangTuaTtd,
+    8.5,
+    true
+  );
+
+
+  // --------------------------------------------------------------------------
+  // F. NAMA CALON SANTRI DI BAWAH TANDA TANGAN
+  // --------------------------------------------------------------------------
+
+  drawText(
+    record.NAMA_LENGKAP,
+    C.namaSantriTtd,
+    8.5,
+    true
+  );
+
+
+  // --------------------------------------------------------------------------
+  // G. PAS FOTO 3 X 4 CM
+  // --------------------------------------------------------------------------
+
+  const finalPhoto =
+    photoSource ||
+    record.URL_FOTO ||
+    null;
+
+  if (finalPhoto) {
+
+    try {
+
+      const embeddedImage = await embedPDFPhoto(
+        pdfDoc,
+        finalPhoto
+      );
+
+      if (embeddedImage) {
+
+        drawProportionalPDFPhoto(
+
+          page,
+
+          embeddedImage,
+
+          C.pasFotoBox,
+
+          height,
+
+          scaleX,
+
+          scaleY
+        );
+      }
+
+    } catch (error) {
+
+      console.warn(
+        'Gagal menempelkan pas foto:',
+        error
+      );
+    }
+  }
+}
+
+
+// ============================================================================
+// 11. FUNGSI UTAMA GENERATE PDF
+// ============================================================================
 
 async function generateOfficialFilledPDF(
   recordData = null,
-  photoDataUrl = null
+  photoSource = null
 ) {
 
   if (typeof PDFLib === 'undefined') {
 
     throw new Error(
-      'PDFLib belum dimuat. Periksa pustaka pdf-lib pada halaman website.'
+      'PDFLib belum dimuat. Pastikan pustaka pdf-lib tersedia.'
     );
-
   }
 
-  const existingPdfBytes = await loadOfficialPDFTemplate();
+  // Muat PDF asli
+  const existingPdfBytes =
+    await loadOfficialPDFTemplate();
 
+  // Buka dokumen
   const pdfDoc = await PDFLib.PDFDocument.load(
     existingPdfBytes
   );
@@ -1067,74 +1082,83 @@ async function generateOfficialFilledPDF(
 
   if (!pages.length) {
 
-    throw new Error('Template PDF tidak memiliki halaman.');
-
+    throw new Error(
+      'Template PDF tidak memiliki halaman.'
+    );
   }
 
   const firstPage = pages[0];
 
-  const { width, height } = firstPage.getSize();
+  const pageSize = firstPage.getSize();
 
+  // Embed font
+  const fontRegular = await pdfDoc.embedFont(
+    PDFLib.StandardFonts.Helvetica
+  );
+
+  const fontBold = await pdfDoc.embedFont(
+    PDFLib.StandardFonts.HelveticaBold
+  );
+
+  const fonts = {
+    regular: fontRegular,
+    bold: fontBold
+  };
+
+  // Mode DEBUG
   if (PDF_TEMPLATE_CONFIG.DEBUG_COORDS) {
 
-    const debugFont = await pdfDoc.embedFont(
-      PDFLib.StandardFonts.Helvetica
+    drawPDFCalibrationGrid(
+      firstPage,
+      fontRegular
     );
-
-    drawPDFDebugGrid(firstPage, debugFont);
-
   }
 
-  // Jika tidak ada data, kembalikan PDF kosong asli.
+  // Jika ada data pendaftar, isi PDF
   if (recordData) {
 
-    const fontRegular = await pdfDoc.embedFont(
-      PDFLib.StandardFonts.Helvetica
-    );
+    await fillOfficialPDF(
 
-    const fontBold = await pdfDoc.embedFont(
-      PDFLib.StandardFonts.HelveticaBold
-    );
-
-    await fillRecordOnPage(
       pdfDoc,
-      firstPage,
-      recordData,
-      photoDataUrl,
-      fontRegular,
-      fontBold
-    );
 
+      firstPage,
+
+      recordData,
+
+      photoSource,
+
+      fonts
+    );
   }
 
+  // Simpan PDF
   const pdfBytes = await pdfDoc.save();
 
   const blob = new Blob(
     [pdfBytes],
-    { type: 'application/pdf' }
+    {
+      type: 'application/pdf'
+    }
   );
 
   const blobUrl = URL.createObjectURL(blob);
 
   return {
 
-    blobUrl,
+    pdfBytes,
 
     bytes: pdfBytes,
 
-    pageSize: {
-      width,
-      height
-    }
+    blobUrl,
 
+    pageSize
   };
-
 }
 
 
-/* =========================================================
-   11. EKSPOR FUNGSI KE PUBLIC.JS DAN ADMIN.JS
-========================================================= */
+// ============================================================================
+// 12. EKSPOR FUNGSI KE GLOBAL WINDOW
+// ============================================================================
 
 window.generateOfficialFilledPDF =
   generateOfficialFilledPDF;
@@ -1142,5 +1166,6 @@ window.generateOfficialFilledPDF =
 window.PDF_TEMPLATE_CONFIG =
   PDF_TEMPLATE_CONFIG;
 
-window.PDF_TEMPLATE_VERSION =
-  'LUBADA-PDF-FIX-02';
+window.formatTanggalIndonesia =
+  formatTanggalIndonesia;
+
