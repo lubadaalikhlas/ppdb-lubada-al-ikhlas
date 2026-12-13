@@ -95,4 +95,127 @@ function formatCleanDate(rawDate) {
   const ttlGabung = [recordData.TEMPAT_LAHIR, cleanTglLahir].filter(Boolean).join(', ');
   drawText(ttlGabung, C.ttl);
   drawText(recordData.NISN, C.nisn);
-// ... existing code ...
+  drawText(recordData.NIK, C.nik);
+  drawText(recordData.NO_KK, C.noKk);
+  drawText(recordData.ALAMAT_LENGKAP, C.alamatLengkap, 8.8);
+  drawText(recordData.DUSUN_DESA, C.dusunDesa);
+  drawText(recordData.KECAMATAN_KABUPATEN, C.kecamatanKab);
+  drawText(recordData.ANAK_KE, C.anakKe);
+  drawText(recordData.JUMLAH_SAUDARA, C.jumlahSaudara);
+
+  if (recordData.MEMILIKI_KIP === 'Ya') {
+    drawCheck(C.checkKipYa);
+  } else {
+    drawCheck(C.checkKipTidak);
+  }
+
+  drawText(recordData.ASAL_SEKOLAH, C.asalSekolah);
+  drawText(recordData.TINGGI_BADAN, C.tinggiBadan);
+  drawText(recordData.BERAT_BADAN, C.beratBadan);
+
+  // Bagian B: Data Orang Tua
+  drawText(recordData.NAMA_AYAH, C.namaAyah);
+  drawText(recordData.PEKERJAAN_AYAH, C.pekerjaanAyah);
+  drawText(recordData.NAMA_IBU, C.namaIbu);
+  drawText(recordData.PEKERJAAN_IBU, C.pekerjaanIbu);
+  drawText(recordData.HP_ORTU, C.hpOrtu);
+
+  // Bagian C: Data Wali
+  drawText(recordData.NAMA_WALI, C.namaWali);
+  drawText(recordData.PEKERJAAN_WALI, C.pekerjaanWali);
+  drawText(recordData.HP_WALI, C.hpWali);
+
+  // Tanggal pada bagian tanda tangan
+  const tglDaftarClean = formatCleanDate(recordData.TANGGAL_DAFTAR);
+  drawText(tglDaftarClean, C.tanggalTtd);
+
+  // Tempelkan Pas Foto 3x4 cm jika tersedia
+  if (photoUrlOrDataUrl && C.pasFotoBox) {
+    try {
+      const imgBytes = await fetchImageBytes(photoUrlOrDataUrl);
+      if (imgBytes) {
+        let embeddedImage;
+        if (imgBytes.mimeType && imgBytes.mimeType.includes('png')) {
+          embeddedImage = await pdfDoc.embedPng(imgBytes.bytes);
+        } else {
+          embeddedImage = await pdfDoc.embedJpg(imgBytes.bytes);
+        }
+
+        const box = C.pasFotoBox;
+        const yBottomPhoto = height - box.yFromTop - box.height;
+        page.drawImage(embeddedImage, {
+          x: box.x,
+          y: yBottomPhoto,
+          width: box.width,
+          height: box.height
+        });
+      }
+    } catch (photoErr) {
+      console.warn('Pas foto gagal ditempelkan ke PDF:', photoErr.message);
+    }
+  }
+}
+
+/**
+ * Mengambil byte gambar dari data URL (base64) atau URL eksternal
+ */
+async function fetchImageBytes(source) {
+  if (!source) return null;
+  if (String(source).startsWith('data:')) {
+    const [meta, b64] = String(source).split(',');
+    const mimeMatch = meta.match(/data:(.*?);base64/);
+    const mimeType = mimeMatch ? mimeMatch[1] : 'image/jpeg';
+    const binary = atob(b64);
+    const bytes = new Uint8Array(binary.length);
+    for (let i = 0; i < binary.length; i++) {
+      bytes[i] = binary.charCodeAt(i);
+    }
+    return { bytes, mimeType };
+  }
+
+  const resp = await fetch(source);
+  if (!resp.ok) return null;
+  const buf = await resp.arrayBuffer();
+  const mimeType = resp.headers.get('content-type') || 'image/jpeg';
+  return { bytes: new Uint8Array(buf), mimeType };
+}
+
+/**
+ * Fungsi utama pengisian template PDF asli Dayah Pesantren Lubada Al-Ikhlas.
+ * Mengembalikan { pdfBytes, blobUrl } untuk pratinjau iframe maupun unduhan file PDF.
+ */
+async function generateOfficialFilledPDF(recordData = null, photoUrlOrDataUrl = null) {
+  if (typeof PDFLib === 'undefined') {
+    throw new Error('Pustaka PDFLib belum dimuat. Periksa koneksi internet Anda.');
+  }
+
+  const templateResponse = await fetch(PDF_TEMPLATE_CONFIG.TEMPLATE_PATH, { cache: 'no-store' });
+  if (!templateResponse.ok) {
+    throw new Error(`File template asli (${PDF_TEMPLATE_CONFIG.TEMPLATE_PATH}) tidak ditemukan (HTTP ${templateResponse.status}). Pastikan file PDF asli sudah diunggah ke folder tersebut.`);
+  }
+
+  const existingPdfBytes = await templateResponse.arrayBuffer();
+  const pdfDoc = await PDFLib.PDFDocument.load(existingPdfBytes);
+  const pages = pdfDoc.getPages();
+  const firstPage = pages[0];
+
+  const fontRegular = await pdfDoc.embedFont(PDFLib.StandardFonts.Helvetica);
+  const fontBold = await pdfDoc.embedFont(PDFLib.StandardFonts.HelveticaBold);
+
+  if (PDF_TEMPLATE_CONFIG.DEBUG_COORDS) {
+    drawCalibrationGrid(firstPage, fontRegular);
+  }
+
+  if (recordData) {
+    await fillRecordOnPage(pdfDoc, firstPage, recordData, photoUrlOrDataUrl, fontRegular, fontBold);
+  }
+
+  const pdfBytes = await pdfDoc.save();
+  const blob = new Blob([pdfBytes], { type: 'application/pdf' });
+  const blobUrl = URL.createObjectURL(blob);
+
+  return { pdfBytes, blobUrl };
+}
+
+// Ekspos fungsi ke scope global agar dapat diakses oleh public.js dan admin.js
+window.generateOfficialFilledPDF = generateOfficialFilledPDF;
