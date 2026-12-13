@@ -6,54 +6,119 @@
 
 const PDF_TEMPLATE_CONFIG = {
   TEMPLATE_PATH: '/assets/templates/formulir_asli.pdf',
-  // Pemetaan koordinat (x, y dalam points dari kiri-bawah halaman A4/F4 template asli)
-  // Nilai ini dikalibrasi otomatis terhadap tinggi halaman PDF asli saat dimuat
+  // Aktifkan DEBUG_COORDS = true hanya saat ingin melihat titik koordinat & grid di atas PDF asli
+  DEBUG_COORDS: false,
+  // Koordinat (x, yFromTop dalam satuan points dari tepi kiri & atas halaman PDF asli)
+  // Sesuaikan angka-angka ini jika posisi teks/centang/foto perlu digeser mengikuti tata letak PDF asli
   COORDS: {
-    checkSantriBaru: { x: 256, yFromTop: 183 },
-    checkPindahan:   { x: 356, yFromTop: 183 },
-    noPendaftaran:   { x: 472, yFromTop: 183 },
+    checkSantriBaru: { x: 256, yFromTop: 184 },
+    checkPindahan:   { x: 356, yFromTop: 184 },
+    noPendaftaran:   { x: 472, yFromTop: 184 },
 
     // A. DATA CALON SANTRI / SISWA
-    namaLengkap:     { x: 235, yFromTop: 223 },
-    checkLaki:       { x: 236, yFromTop: 243 },
-    checkPerempuan:  { x: 325, yFromTop: 243 },
-    ttl:             { x: 235, yFromTop: 263 },
-    nisn:            { x: 235, yFromTop: 283 },
-    nik:             { x: 235, yFromTop: 303 },
-    noKk:            { x: 235, yFromTop: 323 },
-    alamatLengkap:   { x: 235, yFromTop: 343 },
-    dusunDesa:       { x: 235, yFromTop: 363 },
-    kecamatanKab:    { x: 235, yFromTop: 383 },
-    anakKe:          { x: 275, yFromTop: 403 },
-    jumlahSaudara:   { x: 332, yFromTop: 403 },
-    checkKipYa:      { x: 236, yFromTop: 423 },
-    checkKipTidak:   { x: 298, yFromTop: 423 },
-    asalSekolah:     { x: 235, yFromTop: 443 },
-    tinggiBadan:     { x: 245, yFromTop: 463 },
-    beratBadan:      { x: 315, yFromTop: 463 },
+    namaLengkap:     { x: 235, yFromTop: 224 },
+    checkLaki:       { x: 236, yFromTop: 244 },
+    checkPerempuan:  { x: 325, yFromTop: 244 },
+    ttl:             { x: 235, yFromTop: 264 },
+    nisn:            { x: 235, yFromTop: 284 },
+    nik:             { x: 235, yFromTop: 304 },
+    noKk:            { x: 235, yFromTop: 324 },
+    alamatLengkap:   { x: 235, yFromTop: 344 },
+    dusunDesa:       { x: 235, yFromTop: 364 },
+    kecamatanKab:    { x: 235, yFromTop: 384 },
+    anakKe:          { x: 275, yFromTop: 404 },
+    jumlahSaudara:   { x: 332, yFromTop: 404 },
+    checkKipYa:      { x: 236, yFromTop: 424 },
+    checkKipTidak:   { x: 298, yFromTop: 424 },
+    asalSekolah:     { x: 235, yFromTop: 444 },
+    tinggiBadan:     { x: 245, yFromTop: 464 },
+    beratBadan:      { x: 315, yFromTop: 464 },
 
     // B. DATA ORANG TUA
-    namaAyah:        { x: 235, yFromTop: 503 },
-    pekerjaanAyah:   { x: 235, yFromTop: 523 },
-    namaIbu:         { x: 235, yFromTop: 543 },
-    pekerjaanIbu:    { x: 235, yFromTop: 563 },
-    hpOrtu:          { x: 235, yFromTop: 583 },
+    namaAyah:        { x: 235, yFromTop: 504 },
+    pekerjaanAyah:   { x: 235, yFromTop: 524 },
+    namaIbu:         { x: 235, yFromTop: 544 },
+    pekerjaanIbu:    { x: 235, yFromTop: 564 },
+    hpOrtu:          { x: 235, yFromTop: 584 },
 
     // C. DATA WALI
-    namaWali:        { x: 235, yFromTop: 623 },
-    pekerjaanWali:   { x: 235, yFromTop: 643 },
-    hpWali:          { x: 235, yFromTop: 663 },
+    namaWali:        { x: 235, yFromTop: 624 },
+    pekerjaanWali:   { x: 235, yFromTop: 644 },
+    hpWali:          { x: 235, yFromTop: 664 },
 
-    // AREA PAS FOTO 3x4 CM & TANGGAL TANDA TANGAN
-    pasFotoBox:      { x: 74, yFromTop: 722, width: 76, height: 102 },
+    // AREA PAS FOTO 3x4 CM (sekitar 85 x 113 pt) & TANGGAL TANDA TANGAN
+    pasFotoBox:      { x: 74, yFromTop: 722, width: 85, height: 113 },
     tanggalTtd:      { x: 445, yFromTop: 725 }
   }
 };
 
 /**
+ * Menggambar tanda centang vektor (✓) tajam menggunakan garis/SVG path agar tidak bergantung glyph font
+ */
+function drawVectorCheckmark(page, x, yBottom, size = 10, color = PDFLib.rgb(0.02, 0.25, 0.15)) {
+  const s = size;
+  // Titik kiri turun ke bawah tengah, lalu naik ke kanan atas
+  page.drawLine({
+    start: { x: x, y: yBottom + s * 0.45 },
+    end: { x: x + s * 0.35, y: yBottom + s * 0.1 },
+    thickness: 1.8,
+    color
+  });
+  page.drawLine({
+    start: { x: x + s * 0.35, y: yBottom + s * 0.1 },
+    end: { x: x + s * 0.95, y: yBottom + s * 0.85 },
+    thickness: 1.8,
+    color
+  });
+}
+
+/**
+ * Menggambar grid koordinat bantu (DEBUG_COORDS = true) untuk menyelaraskan posisi dengan PDF asli
+ */
+function drawCalibrationGrid(page, width, height, font) {
+  const gridColor = PDFLib.rgb(0.85, 0.15, 0.15);
+  for (let yTop = 50; yTop < height; yTop += 25) {
+    const yPdf = height - yTop;
+    page.drawLine({
+      start: { x: 0, y: yPdf },
+      end: { x: width, y: yPdf },
+      thickness: yTop % 100 === 0 ? 0.7 : 0.25,
+      color: gridColor,
+      opacity: yTop % 100 === 0 ? 0.45 : 0.18
+    });
+    if (yTop % 50 === 0) {
+      page.drawText(`Y:${yTop}`, {
+        x: 4,
+        y: yPdf + 2,
+        size: 6.5,
+        font,
+        color: gridColor
+      });
+    }
+  }
+
+  for (let x = 50; x < width; x += 50) {
+    page.drawLine({
+      start: { x: x, y: 0 },
+      end: { x: x, y: height },
+      thickness: 0.35,
+      color: gridColor,
+      opacity: 0.22
+    });
+    page.drawText(`X:${x}`, {
+      x: x + 2,
+      y: height - 10,
+      size: 6.5,
+      font,
+      color: gridColor
+    });
+  }
+}
+
+/**
  * Menghasilkan Blob PDF dari template asli (kosong atau terisi data pendaftar)
  * @param {Object|null} recordData - Data pendaftar (null untuk mencetak formulir kosong)
- * @param {string|null} photoDataUrl - Data URL gambar foto (opsional)
+ * @param {string|null} photoDataUrl - Data URL gambar foto atau URL foto (opsional)
  * @returns {Promise<{blobUrl: string, bytes: Uint8Array}>}
  */
 async function generateOfficialFilledPDF(recordData = null, photoDataUrl = null) {
@@ -70,7 +135,14 @@ async function generateOfficialFilledPDF(recordData = null, photoDataUrl = null)
   const pdfDoc = await PDFLib.PDFDocument.load(existingPdfBytes);
   const pages = pdfDoc.getPages();
   const firstPage = pages[0];
-  const { height } = firstPage.getSize();
+  const { width, height } = firstPage.getSize();
+
+  const fontRegular = await pdfDoc.embedFont(PDFLib.StandardFonts.Helvetica);
+  const fontBold = await pdfDoc.embedFont(PDFLib.StandardFonts.HelveticaBold);
+
+  if (PDF_TEMPLATE_CONFIG.DEBUG_COORDS) {
+    drawCalibrationGrid(firstPage, width, height, fontRegular);
+  }
 
   // Jika diminta formulir kosong, langsung kembalikan PDF asli tanpa perubahan apa pun
   if (!recordData) {
@@ -79,14 +151,13 @@ async function generateOfficialFilledPDF(recordData = null, photoDataUrl = null)
     return { blobUrl: URL.createObjectURL(blob), bytes: cleanBytes };
   }
 
-  const fontRegular = await pdfDoc.embedFont(PDFLib.StandardFonts.Helvetica);
-  const fontBold = await pdfDoc.embedFont(PDFLib.StandardFonts.HelveticaBold);
   const textColor = PDFLib.rgb(0.05, 0.05, 0.05);
   const C = PDF_TEMPLATE_CONFIG.COORDS;
 
   const drawText = (text, coord, size = 9.5, isBold = false) => {
-    if (!text) return;
-    firstPage.drawText(String(text), {
+    if (text === null || text === undefined || String(text).trim() === '') return;
+    const cleanStr = String(text).replace(/[\r\n]+/g, ' ');
+    firstPage.drawText(cleanStr, {
       x: coord.x,
       y: height - coord.yFromTop,
       size: size,
@@ -95,15 +166,8 @@ async function generateOfficialFilledPDF(recordData = null, photoDataUrl = null)
     });
   };
 
-  // Tandai Kotak Pilihan dengan simbol V / X tebal yang terbaca jelas di semua font standar
   const drawCheck = (coord) => {
-    firstPage.drawText('V', {
-      x: coord.x,
-      y: height - coord.yFromTop,
-      size: 10,
-      font: fontBold,
-      color: textColor
-    });
+    drawVectorCheckmark(firstPage, coord.x, height - coord.yFromTop, 10, textColor);
   };
 
   // Jenis Pendaftaran & Nomor Pendaftaran
@@ -159,15 +223,15 @@ async function generateOfficialFilledPDF(recordData = null, photoDataUrl = null)
   const tglOnly = recordData.TANGGAL_DAFTAR ? String(recordData.TANGGAL_DAFTAR).split(' ')[0] : '';
   drawText(tglOnly, C.tanggalTtd, 9);
 
-  // Tempelkan Pas Foto 3x4 cm jika tersedia
+  // Tempelkan Pas Foto 3x4 cm jika tersedia (mendukung data URL maupun URL gambar)
   const imgSource = photoDataUrl || recordData.URL_FOTO;
   if (imgSource) {
     try {
-      const imgResp = await fetch(imgSource);
+      const imgResp = await fetch(imgSource, { mode: 'cors' });
       const imgBytes = await imgResp.arrayBuffer();
       const contentType = imgResp.headers.get('content-type') || '';
       let embeddedImg;
-      if (contentType.includes('png') || imgSource.startsWith('data:image/png')) {
+      if (contentType.includes('png') || String(imgSource).startsWith('data:image/png')) {
         embeddedImg = await pdfDoc.embedPng(imgBytes);
       } else {
         embeddedImg = await pdfDoc.embedJpg(imgBytes);
