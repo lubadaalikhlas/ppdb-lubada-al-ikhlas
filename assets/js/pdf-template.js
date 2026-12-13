@@ -181,6 +181,32 @@ async function fetchImageBytes(source) {
 }
 
 /**
+ * Mengambil arrayBuffer file PDF template asli dengan fallback path
+ */
+async function loadTemplatePdfBytes() {
+  const candidatePaths = [
+    PDF_TEMPLATE_CONFIG.TEMPLATE_PATH,
+    'assets/templates/formulir_asli.pdf',
+    '/Formulir_PPDB_Lubada_Al-Ikhlas_2027-2028 (OKE).pdf'
+  ];
+
+  for (const path of candidatePaths) {
+    try {
+      const response = await fetch(path, { cache: 'no-store' });
+      if (response.ok) {
+        return await response.arrayBuffer();
+      }
+    } catch (_) {
+      // Lanjut ke kandidat path berikutnya
+    }
+  }
+
+  throw new Error(
+    `File template asli (${PDF_TEMPLATE_CONFIG.TEMPLATE_PATH}) tidak dapat dimuat. Pastikan file PDF asli berada di folder /assets/templates/formulir_asli.pdf.`
+  );
+}
+
+/**
  * Fungsi utama pengisian template PDF asli Dayah Pesantren Lubada Al-Ikhlas.
  * Mengembalikan { pdfBytes, blobUrl } untuk pratinjau iframe maupun unduhan file PDF.
  */
@@ -189,12 +215,7 @@ async function generateOfficialFilledPDF(recordData = null, photoUrlOrDataUrl = 
     throw new Error('Pustaka PDFLib belum dimuat. Periksa koneksi internet Anda.');
   }
 
-  const templateResponse = await fetch(PDF_TEMPLATE_CONFIG.TEMPLATE_PATH, { cache: 'no-store' });
-  if (!templateResponse.ok) {
-    throw new Error(`File template asli (${PDF_TEMPLATE_CONFIG.TEMPLATE_PATH}) tidak ditemukan (HTTP ${templateResponse.status}). Pastikan file PDF asli sudah diunggah ke folder tersebut.`);
-  }
-
-  const existingPdfBytes = await templateResponse.arrayBuffer();
+  const existingPdfBytes = await loadTemplatePdfBytes();
   const pdfDoc = await PDFLib.PDFDocument.load(existingPdfBytes);
   const pages = pdfDoc.getPages();
   const firstPage = pages[0];
@@ -202,11 +223,11 @@ async function generateOfficialFilledPDF(recordData = null, photoUrlOrDataUrl = 
   const fontRegular = await pdfDoc.embedFont(PDFLib.StandardFonts.Helvetica);
   const fontBold = await pdfDoc.embedFont(PDFLib.StandardFonts.HelveticaBold);
 
-  if (PDF_TEMPLATE_CONFIG.DEBUG_COORDS) {
+  if (PDF_TEMPLATE_CONFIG.DEBUG_COORDS && typeof drawCalibrationGrid === 'function') {
     drawCalibrationGrid(firstPage, fontRegular);
   }
 
-  if (recordData) {
+  if (recordData && typeof fillRecordOnPage === 'function') {
     await fillRecordOnPage(pdfDoc, firstPage, recordData, photoUrlOrDataUrl, fontRegular, fontBold);
   }
 
