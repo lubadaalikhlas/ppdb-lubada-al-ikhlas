@@ -1,10 +1,14 @@
-// ... existing code ...
+/**
+ * ENGINE PENGISIAN TEMPLATE PDF ASLI DAYAH PESANTREN LUBADA AL-IKHLAS 2027/2028
+ * Menggunakan pustaka PDFLib (pdf-lib) untuk menulis data isian, tanda centang vektor,
+ * dan pas foto 3x4 cm tepat di atas file PDF template asli tanpa mengubah tata letak asli.
+ */
+
 const PDF_TEMPLATE_CONFIG = {
   TEMPLATE_PATH: '/assets/templates/formulir_asli.pdf',
   // Aktifkan DEBUG_COORDS = true hanya saat ingin melihat titik koordinat & grid di atas PDF asli
   DEBUG_COORDS: false,
   // Koordinat (x, yFromTop dalam satuan points dari tepi kiri & atas halaman PDF asli A4 ~595x842)
-  // Dikalibrasi berdasarkan hasil pratinjau formulir PDF asli Dayah Pesantren Lubada Al-Ikhlas
   COORDS: {
     checkSantriBaru: { x: 256, yFromTop: 196 },
     checkPindahan:   { x: 382, yFromTop: 196 },
@@ -46,13 +50,12 @@ const PDF_TEMPLATE_CONFIG = {
     tanggalTtd:      { x: 445, yFromTop: 655 }
   }
 };
-// ... existing code ...
-```
-```javascript:Perbaikan Format Tanggal Lahir pada Engine PDF (pdf-template.js):assets/js/pdf-template.js
-// ... existing code ...
+
+/**
+ * Menggambar tanda centang vektor menggunakan garis agar aman di semua font standar PDF
+ */
 function drawVectorCheckmark(page, x, yBottom, size = 10, color = PDFLib.rgb(0.02, 0.25, 0.15)) {
   const s = size;
-  // Titik kiri turun ke bawah tengah, lalu naik ke kanan atas
   page.drawLine({
     start: { x: x, y: yBottom + s * 0.45 },
     end: { x: x + s * 0.35, y: yBottom + s * 0.1 },
@@ -79,10 +82,85 @@ function formatCleanDate(rawDate) {
   }
   return str.split('T')[0];
 }
-// ... existing code ...
-```
-```javascript:Penerapan Format Tanggal & Koordinat Terkalibrasi (pdf-template.js):assets/js/pdf-template.js
-// ... existing code ...
+
+/**
+ * Menggambar grid koordinat bantu apabila DEBUG_COORDS diaktifkan
+ */
+function drawCalibrationGrid(page, fontRegular) {
+  const { width, height } = page.getSize();
+  const gridColor = PDFLib.rgb(0.85, 0.15, 0.15);
+
+  for (let x = 50; x < width; x += 50) {
+    page.drawLine({
+      start: { x, y: 0 },
+      end: { x, y: height },
+      thickness: 0.4,
+      color: gridColor,
+      opacity: 0.35
+    });
+    page.drawText(String(x), {
+      x: x + 2,
+      y: height - 14,
+      size: 7,
+      font: fontRegular,
+      color: gridColor
+    });
+  }
+
+  for (let yTop = 50; yTop < height; yTop += 25) {
+    const yBottom = height - yTop;
+    page.drawLine({
+      start: { x: 0, y: yBottom },
+      end: { x: width, y: yBottom },
+      thickness: 0.4,
+      color: gridColor,
+      opacity: 0.35
+    });
+    page.drawText(String(yTop), {
+      x: 4,
+      y: yBottom + 2,
+      size: 7,
+      font: fontRegular,
+      color: gridColor
+    });
+  }
+}
+
+/**
+ * Mengisi data pendaftar, tanda centang, dan pas foto ke halaman template PDF
+ */
+async function fillRecordOnPage(pdfDoc, page, recordData, photoUrlOrDataUrl, fontRegular, fontBold) {
+  const { height } = page.getSize();
+  const C = PDF_TEMPLATE_CONFIG.COORDS;
+  const textColor = PDFLib.rgb(0.06, 0.09, 0.16);
+
+  const drawText = (val, coord, size = 9.2, bold = false) => {
+    if (!coord || val === undefined || val === null || String(val).trim() === '') return;
+    const str = String(val).trim();
+    const yBottom = height - coord.yFromTop;
+    page.drawText(str, {
+      x: coord.x,
+      y: yBottom,
+      size,
+      font: bold ? fontBold : fontRegular,
+      color: textColor
+    });
+  };
+
+  const drawCheck = (coord) => {
+    if (!coord) return;
+    const yBottom = height - coord.yFromTop;
+    drawVectorCheckmark(page, coord.x, yBottom, 10);
+  };
+
+  // Jenis Pendaftaran & Nomor Pendaftaran
+  if (recordData.JENIS_PENDAFTARAN === 'PINDAHAN') {
+    drawCheck(C.checkPindahan);
+  } else {
+    drawCheck(C.checkSantriBaru);
+  }
+  drawText(recordData.NO_PENDAFTARAN, C.noPendaftaran, 10.5, true);
+
   // Bagian A: Data Calon Santri
   drawText(recordData.NAMA_LENGKAP, C.namaLengkap, 9.5, true);
   if (recordData.JENIS_KELAMIN === 'Perempuan') {
@@ -223,11 +301,11 @@ async function generateOfficialFilledPDF(recordData = null, photoUrlOrDataUrl = 
   const fontRegular = await pdfDoc.embedFont(PDFLib.StandardFonts.Helvetica);
   const fontBold = await pdfDoc.embedFont(PDFLib.StandardFonts.HelveticaBold);
 
-  if (PDF_TEMPLATE_CONFIG.DEBUG_COORDS && typeof drawCalibrationGrid === 'function') {
+  if (PDF_TEMPLATE_CONFIG.DEBUG_COORDS) {
     drawCalibrationGrid(firstPage, fontRegular);
   }
 
-  if (recordData && typeof fillRecordOnPage === 'function') {
+  if (recordData) {
     await fillRecordOnPage(pdfDoc, firstPage, recordData, photoUrlOrDataUrl, fontRegular, fontBold);
   }
 
